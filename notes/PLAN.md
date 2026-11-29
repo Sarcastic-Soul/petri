@@ -219,10 +219,17 @@ Before any UI work: load the `design-guardrails` skill and follow its pipeline (
 | Official validator appears late and fails us | Run `build_network.mjs --check` and `check_partner.mjs` in CI from week 3; watch the repo |
 | Starter repo changes | Pin our runtime copy; re-pull weekly and re-run checks |
 
-## 11. Decisions needed from you
+## 11. Decisions (2026-11-29)
 
-1. Team: solo or with a teammate? Changes the schedule.
-2. Name and domain (Petri is a working name).
-3. Budget: $0 decided (free tiers, Vercel Hobby).
-4. OK to contact other teams in the challenge Discussions/Slack to tune their sites?
-5. License: MIT for everything we publish?
+1. Team: solo.
+2. Name: Petri. Live at https://petri-agents.vercel.app (Vercel project `petri`, Hobby). Repo: https://github.com/Sarcastic-Soul/petri (private now; make it public before submitting).
+3. Budget: $0 (free tiers, Vercel Hobby).
+4. OK to contact other teams to tune their sites.
+5. License: MIT.
+
+Gemini free pools on our account (per model, so each model has its own quota):
+- Gemini 3.5 Flash-Lite, 3.1 Flash-Lite: 15 RPM, 250K TPM, 500 RPD each. Main model: mutator, "Try it now".
+- Gemma 4 31B, Gemma 4 26B: 30 RPM, 16K TPM, 14.4K RPD each. Cheap target and evaluator; two pools double throughput.
+- Gemini 3.8 Flash, 3.6 Flash, 3 Flash, 2.5 Flash, 2.5 Flash Lite, Gemini 4 Hydrogen: 5 RPM, 20 RPD each (~120/day). Strong baseline only.
+- Gemini Embedding 1 and 2: 100 RPM, 1K RPD each. Fact matching for checks.
+- Gemini 3.1 Pro and 2.5 Pro: 0 (not free).
