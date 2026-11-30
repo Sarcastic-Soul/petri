@@ -7,6 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { INFRA_ERROR, loadSite, runTurnRetry } from "./evaluator.mjs";
+import { RPM, TPM } from "./limits.mjs";
 import { scoreTurn, summarize } from "./score.mjs";
 
 const { values: args } = parseArgs({
@@ -39,8 +40,8 @@ for (const old of prior.rows) {
         allowPost: checkSet.allowPost
           ? new RegExp(checkSet.allowPost)
           : undefined,
-        rpm: { "*": 14 },
-        tpm: { "gemma-4-31b-it": 15000, "gemma-4-26b-a4b-it": 15000 },
+        rpm: RPM,
+        tpm: TPM,
       });
     }
     turn = await runTurnRetry(site, site.baseline, check.question, {

@@ -10,6 +10,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadSite, runTurnRetry } from "./evaluator.mjs";
+import { RPM, TPM } from "./limits.mjs";
 import { scoreTurn, summarize } from "./score.mjs";
 
 const { values: args } = parseArgs({
@@ -22,23 +23,6 @@ const { values: args } = parseArgs({
     label: { type: "string", default: "baseline" },
   },
 });
-
-/** Free-tier requests per minute on our Google AI Studio project (notes/PLAN.md §11). */
-const RPM = {
-  "gemini-3.5-flash-lite": 14,
-  "gemini-3.1-flash-lite": 14,
-  "gemma-4-31b-it": 28,
-  "gemma-4-26b-a4b-it": 28,
-  "*": 4,
-};
-
-/** Free-tier tokens per minute (notes/PLAN.md §11). Gemma's 16K is the real limit. */
-const TPM = {
-  "gemma-4-31b-it": 15000,
-  "gemma-4-26b-a4b-it": 15000,
-  "gemini-3.5-flash-lite": 240000,
-  "gemini-3.1-flash-lite": 240000,
-};
 
 const provider = {
   baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",

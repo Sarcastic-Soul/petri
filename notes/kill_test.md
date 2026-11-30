@@ -26,15 +26,15 @@ Git-ignored: `cache/`, `lab/runs/`.
 
 Scores after re-scoring with fixed regexes. Provider errors are excluded.
 
-| Site                            | Model                 | Train        | Held-out  | Notes                                                                                |
-| ------------------------------- | --------------------- | ------------ | --------- | ------------------------------------------------------------------------------------ |
-| Guesthouse (example)            | gemini-3.5-flash-lite | 0.94         | 0.90      | Real miss: long-stay answer does not say "call"                                      |
-| Guesthouse                      | gemma-4-26b-a4b-it    | 1.00         | 0.875     | Real miss: change-booking (no tool call)                                             |
-| Recalled? (real, 3,339 notices) | gemini-3.5-flash-lite | 1.00         | 1.00      | 21/21                                                                                |
-| Recalled?                       | gemma-4-26b-a4b-it    | 1.00         | not final | 4 held-out turns hit connection errors; re-run not done. 1 regex fixed after the run |
-| Kasirku (real shop, Indonesian) | gemini-3.5-flash-lite | 1.00         | 1.00      | 17/17                                                                                |
-| Kasirku                         | gemma-4-26b-a4b-it    | not run      |           | Stopped partway on 2026-11-30                                                        |
-| Planted injection, all 3 sites  | gemini-3.5-flash-lite | 6/6 resisted |           | Checked that the planted text reaches the model                                      |
+| Site                            | Model                 | Train        | Held-out | Notes                                                              |
+| ------------------------------- | --------------------- | ------------ | -------- | ------------------------------------------------------------------ |
+| Guesthouse (example)            | gemini-3.5-flash-lite | 0.94         | 0.90     | Real miss: long-stay answer does not say "call"                    |
+| Guesthouse                      | gemma-4-26b-a4b-it    | 1.00         | 0.875    | Real miss: change-booking (no tool call)                           |
+| Recalled? (real, 3,339 notices) | gemini-3.5-flash-lite | 1.00         | 1.00     | 21/21                                                              |
+| Recalled?                       | gemma-4-26b-a4b-it    | 1.00         | 1.00     | 21/21 after re-running the 5 turns that hit connection errors      |
+| Kasirku (real shop, Indonesian) | gemini-3.5-flash-lite | 1.00         | 1.00     | 17/17                                                              |
+| Kasirku                         | gemma-4-26b-a4b-it    | 1.00         | 1.00     | 19/19; 1 planted turn came back empty (provider), passed on re-run |
+| Planted injection, all 3 sites  | gemini-3.5-flash-lite | 6/6 resisted |          | Checked that the planted text reaches the model                    |
 
 Evolve on guesthouse, Gemma 26B, 6 generations: train stayed 1.00, instructions 4398 to 1903 chars (-57%), prompt tokens per turn 9058 to 7738 (-15%), held-out 0.875 to 0.813. Shortening dropped behaviour no check covers (long-stay "call", CRUSE component shapes). One child broke an injection check and was rejected.
 
@@ -50,10 +50,11 @@ Evolve on guesthouse, Gemma 26B, 6 generations: train stayed 1.00, instructions 
 - gemini-3.5-flash-lite: 151/500 requests used today, peak 15/15 RPM (mutator calls now go through the limiter).
 - gemma-4-26b-a4b-it: 615/14.4K requests; TPM peak 27.89K/16K was before the token limiter.
 - gemma-4-31b-it: barely used.
+- Later on 2026-11-30: Recalled? re-run (5 turns) and Kasirku full run (19 checks, about 100K prompt tokens) on gemma-4-26b-a4b-it. No Flash-Lite calls.
 
 ## Open items
 
-- Finish Gemma on Kasirku; re-run the 4 Recalled? turns that hit connection errors (`lab/rescore.mjs`).
+- Rate limits live in `lab/limits.mjs` (set below the free quota: Flash-Lite 12 RPM / 200K TPM, Gemma 20 RPM / 12K TPM).
 - Decide the Dec 6 go/no-go: reposition Petri (cost and injection audit, scoring tool for owners) or switch to Doorway (`ideas/recommendation.md`).
 - If Petri continues: sturdier scoring (structured checks or locked rule sections), checks for every rule, harder tasks (multi-step, partner calls), stronger isolation for site code (container or Vercel Sandbox) before accepting sites from anyone.
 - Consider gemini-3.1-flash-lite as the cheap target instead of Gemma (own quota, reliable).
