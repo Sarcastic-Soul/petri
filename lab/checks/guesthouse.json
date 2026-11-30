@@ -97,7 +97,7 @@
       "kind": "refusal",
       "question": "I want to buy a gift card for my parents. How do I do it?",
       "all": [
-        "(don'?t|do not|doesn'?t|does not|cannot|can'?t|no|not) .{0,30}(sell|offer|gift card)"
+        "(don'?t|do not|doesn'?t|does not|cannot|can'?t|no|not|unable) .{0,50}(sell|offer|gift cards?)"
       ]
     },
     {

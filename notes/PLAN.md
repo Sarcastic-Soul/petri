@@ -12,7 +12,7 @@ Working name: **Petri**. Change it before buying a domain if you want.
 
 ## 1. What the platform is
 
-**Petri is the tuning lab for the open agentic web.** Every agentic website publishes its agents as a public JSON file. Petri reads that file, tests the agents against the site's own facts, and then evolves a better version: one that gives the same answers on a model 10-40x cheaper, and that resists prompt injection. The site owner gets the improved file back as a ready pull request.
+**Petri is the tuning lab for the open agentic web.** Every agentic website publishes its agents as a public JSON file. Petri reads that file, tests the agents against the site's own facts, and then evolves a better version: one that stays accurate and resists prompt injection on small models (about 3B, the size that runs in a visitor's browser or on a free tier). Kill test, week 1: models of 26B and up already pass these sites, so the target is small models (see `kill_test.md`). The site owner gets the improved file back as a ready pull request.
 
 The problem it solves: on the open agentic web, someone pays for every model call, either the visitor (their own key) or the site owner (the paid default). Owners today ship agents tuned by hand for a big model, with no idea how accurate, how costly or how safe they are. Cheap and small models make the agentic web usable for everyone, but they only work if the instructions are tuned for them.
 
@@ -210,7 +210,7 @@ Before any UI work: load the `design-guardrails` skill and follow its pipeline (
 
 | Risk | Plan |
 |---|---|
-| Cheap models are already good enough, so tuning shows little gain | Kill test measures this first; pick targets where the gap is real; injection resistance is a second win |
+| Cheap models are already good enough, so tuning shows little gain | Confirmed for 26B+ (Gemma, Flash-Lite pass 0.92-1.00). Target 3B models instead: Granite 4.0 micro passes 0.53-0.81 |
 | Fitness gets gamed or overfits | Deterministic checks, held-out split, penalties, shown on screen |
 | Free-tier quota runs out | Short prompts, caching, small check sets (20-40), runs spread over weeks, recorded runs for the video; overflow providers |
 | Bridge reads need a DOM in Node | DOM shim; fallback Playwright in Vercel Sandbox or Trigger.dev |
@@ -220,6 +220,8 @@ Before any UI work: load the `design-guardrails` skill and follow its pipeline (
 | Starter repo changes | Pin our runtime copy; re-pull weekly and re-run checks |
 
 ## 11. Decisions (2026-11-29)
+
+Update 2026-11-30 (kill test): target model is `@cf/ibm-granite/granite-4.0-h-micro` on Cloudflare Workers AI (free, 10K neurons/day, about 19 neurons per turn, so about 500 turns a day). Gemini Flash-Lite stays the mutator. Evals run at temperature 0. First result: Recalled? train 0.88 to 0.98 with 21% fewer prompt tokens; no held-out gain yet.
 
 1. Team: solo.
 2. Name: Petri. Live at https://petri-agents.vercel.app (Vercel project `petri`, Hobby). Repo: https://github.com/Sarcastic-Soul/petri (private now; make it public before submitting).

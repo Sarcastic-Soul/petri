@@ -27,6 +27,8 @@ const { values: args } = parseArgs({
     mutator: { type: "string", default: "gemini-3.5-flash-lite" },
     generations: { type: "string", default: "6" },
     "baseline-run": { type: "string" },
+    // Start from this network JSON (for example an earlier best) instead of the published one.
+    network: { type: "string" },
   },
 });
 
@@ -42,6 +44,11 @@ const site = await loadSite(
   },
 );
 const { validateNetwork, AgentNetwork } = site.runtime.kernel;
+if (args.network) {
+  if (args["baseline-run"])
+    throw new Error("--network and --baseline-run cannot be used together");
+  site.baseline = JSON.parse(await readFile(args.network, "utf8"));
+}
 const train = checkSet.checks.filter((c) => c.split === "train");
 const heldout = checkSet.checks.filter((c) => c.split === "heldout");
 
@@ -142,7 +149,9 @@ const baseline = {
   id: hash(site.baseline),
   parent: null,
   generation: 0,
-  rationale: "published network",
+  rationale: args.network
+    ? `start network ${args.network}`
+    : "published network",
   config: site.baseline,
   chars: genomeChars(site.baseline),
   ...(await baselineScores()),
