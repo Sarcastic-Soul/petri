@@ -41,9 +41,10 @@ export function expand(text, strings) {
  *
  * :param parent: Parent network JSON.
  * :param genome: The edited genome (may hold only some keys).
+ * :param locked: Text blocks every agent's expanded instructions must still contain.
  * :return: {config, errors[]}. With errors, config is null.
  */
-export function applyGenome(parent, genome) {
+export function applyGenome(parent, genome, { locked = [] } = {}) {
   const errors = [];
   const base = extractGenome(parent);
   const agents = { ...base.agents, ...(genome.agents || {}) };
@@ -80,7 +81,12 @@ export function applyGenome(parent, genome) {
       if (!(key in strings))
         errors.push(`agent '${name}' uses unknown {${key}}`);
     }
-    const len = expand(text, strings).length;
+    const full = expand(text, strings);
+    for (const block of locked) {
+      if (!full.includes(block))
+        errors.push(`agent '${name}' dropped a locked block`);
+    }
+    const len = full.length;
     if (len > MAX_INSTRUCTION_CHARS)
       errors.push(
         `agent '${name}' instructions are ${len} chars (max ${MAX_INSTRUCTION_CHARS})`,
@@ -106,4 +112,22 @@ export function genomeChars(config) {
     (n, t) => n + expand(t, g.strings).length,
     0,
   );
+}
+
+/**
+ * Add a locked block to the end of every agent's instructions.
+ *
+ * Petri owns this text: the mutator sees it but applyGenome() refuses any child
+ * that drops it.
+ */
+export function lockBlock(config, block) {
+  const out = structuredClone(config);
+  for (const tool of out.tools || []) {
+    if (
+      typeof tool.instructions === "string" &&
+      !tool.instructions.includes(block)
+    )
+      tool.instructions = `${tool.instructions.trimEnd()}\n\n${block}`;
+  }
+  return out;
 }

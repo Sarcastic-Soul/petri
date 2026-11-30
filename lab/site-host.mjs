@@ -150,6 +150,17 @@ export function installFetch({
     for (let attempt = 0; ; attempt++) {
       await waitTurn(model, Math.ceil((body?.length || 0) / 3));
       const resp = await modelFetch(url, { ...init, body });
+      // Workers AI daily neuron allocation used up: retrying cannot help, so stop
+      // the run (finished variants are already saved).
+      if (resp.status === 429 && url.hostname === "api.cloudflare.com") {
+        const text = await resp.clone().text();
+        if (/neuron|allocation|4006/i.test(text)) {
+          console.error(
+            `\nSTOP: Workers AI daily quota used up: ${text.slice(0, 200)}`,
+          );
+          process.exit(3);
+        }
+      }
       if (![429, 500, 503].includes(resp.status) || attempt >= maxRetries) {
         if (resp.ok && resp.body) return tapUsage(resp, onUsage);
         return resp;
