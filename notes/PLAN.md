@@ -201,12 +201,12 @@ Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The
 |---|---|---|
 | A. Kill test | Headless evaluator, checks, big vs small model baselines, go/no-go | Done. Go, aimed at 3B models (`kill_test.md`) |
 | B. Tuning engine | Instruction-only evolution, `validateNetwork` gate, held-out split, temperature 0, repeat scoring, locked blocks, quota stop | Done. Open: check generator from site pages (checks are hand-written) |
-| C. Bench | Real public sites with checks, baselines on 3 models, evolve runs | 2 real sites + the repo example. Next: Bounty Desk + up to 3 more, then 3B runs |
-| D. Safety | Arena, output guards in the runtime, guard replay | Done. Open: attacker co-evolution, upstream `output_guards` proposal |
+| C. Bench | Real public sites with checks, baselines on 3 models, evolve runs | On the bench: Recalled?, Kasirku, Guesthouse example. Checks ready: Bounty Desk (Gemma run going), Rayo, Holovessel, Skyline Air (Trip Relay); RungLab now mirrors. Next: 3B runs after the neuron reset |
+| D. Safety | Arena, output guards in the runtime, guard replay | Done. Upstream proposal drafted (`proposal_output_guards.md`, not posted). Open: attacker co-evolution |
 | E. Petri as an agentic site | Own network, bridge reads for every site, free default model, WebMCP, A2A card, `build_network --check`, `check_partner` | Done. Open: NANDA listing, challenge list PR (`listing.md`) |
-| F. Website | Bench, site reports, Lab replay, Arena, Method, Ask | Built. Next: UI/UX review, favicon, graphics, readability for people and agents (`llms.txt`, JSON-LD) |
-| G. Quality | Accessibility (axe, WCAG 2.2 AA), Playwright on Chromium/Firefox/WebKit, mobile | Not started |
-| H. Shared tools | `petri` CLI (`npx petri score <url>`), GitHub Action, docs | Not started |
+| F. Website | Bench, site reports, Lab replay, Arena, Method, Ask | Built. Done: favicon/icons, OG image, `llms.txt`, JSON-LD, sitemap, robots, 404, nav state, step icons |
+| G. Quality | Accessibility (axe, WCAG 2.2 AA), Playwright on Chromium/Firefox/WebKit, mobile | Done: 98 e2e tests on 5 browsers, axe clean on every page; GitHub Actions CI green. Open: manual screen-reader pass |
+| H. Shared tools | `petri` CLI (`npx petri score <url>`), GitHub Action, docs | CLI done (`pnpm petri inspect/score`). Open: publish to npm, a reusable GitHub Action for other sites |
 | I. Proof of method | Repeat-scored held-out runs, GEPA comparison, more sites tuned | Partly (Recalled?) |
 | J. Submission | README, Devpost text, screenshots, make repo public, demo video last | README done. Rest last |
 
