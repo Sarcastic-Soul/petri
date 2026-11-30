@@ -32,7 +32,7 @@ const meter = { prompt: 0, completion: 0, calls: 0, neurons: 0 };
  */
 export async function loadSite(
   source,
-  { fixedToday, rpm, tpm, allowPost, needModel = true } = {},
+  { fixedToday, rpm, tpm, allowPost, needModel = true, fresh = false } = {},
 ) {
   if (!takeSecrets() && needModel)
     throw new Error(
@@ -53,9 +53,11 @@ export async function loadSite(
       ),
       "MIRROR.json",
     );
-    const pinned = await readFile(recordPath, "utf8")
-      .then(JSON.parse)
-      .catch(() => null);
+    const pinned = fresh
+      ? null
+      : await readFile(recordPath, "utf8")
+          .then(JSON.parse)
+          .catch(() => null);
     base = pinned ? pinned.base : (await mirrorSite(source)).base;
     allowRemoteModules([new URL(base).origin]);
     load = (rel) => import(new URL(rel, base).href);

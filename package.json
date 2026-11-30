@@ -11,7 +11,8 @@
     "test:lab": "node --test 'lab/test/*.test.mjs'",
     "lab:baseline": "node --env-file=.env.local lab/run-baseline.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json",
     "lab:evolve": "node --env-file=.env.local lab/evolve.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "petri": "lab/safe-node.sh --env-file-if-exists=.env.local lab/cli.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
@@ -31,5 +32,8 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.21.0",
+  "bin": {
+    "petri": "lab/cli.mjs"
+  }
 }

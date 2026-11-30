@@ -19,6 +19,16 @@ On three real agentic sites, large models (Gemma 4 26B, Gemini 3.5 Flash-Lite) p
 
 Petri is itself an open agentic website: `public/agent-manifest.json`, `public/petri.network.json` (from `public/petri.hocon`), four read actions shared with every site through `public/bridge/`, a WebMCP registration (`public/webmcp.js`) and an A2A card (`public/.well-known/agent-card.json`). Other sites can call it at `https://petri-agents.vercel.app/petri`.
 
+## The `petri` CLI
+
+```sh
+pnpm petri inspect https://chen931222.github.io/recalled/       # no key, no model
+pnpm petri score https://chen931222.github.io/recalled/ \
+  --checks lab/checks/recalled.json --model @cf/ibm-granite/granite-4.0-h-micro
+```
+
+`inspect` lists a site's agents, instruction sizes, actions, partners, a prompt-size estimate and static risks (no data-not-instructions rule, long instructions, write actions, no output guards). `score` runs the site's own network against a checks file. Site code runs under Node's permission model (`lab/safe-node.sh`).
+
 ## Run it
 
 ```sh
