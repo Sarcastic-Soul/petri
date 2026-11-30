@@ -45,6 +45,18 @@ await mkdir("lab/runs", { recursive: true });
 const summaries = [];
 for (const model of args.models.split(",")) {
   const rows = [];
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const outFile = `lab/runs/${checkSet.site}.${args.label}.${fileSafe(model)}.${stamp}.json`;
+  // Save after every check, so a killed run keeps what it finished.
+  const save = () =>
+    writeFile(
+      outFile,
+      JSON.stringify(
+        { summary: { model, label: args.label, ...summarize(rows) }, rows },
+        null,
+        2,
+      ),
+    );
   for (const check of checks) {
     const turn = await runTurnRetry(site, config, check.question, {
       model,
@@ -59,6 +71,7 @@ for (const model of args.models.split(",")) {
       tools: turn.toolCalls.map((t) => t.name),
     };
     rows.push(row);
+    await save();
     const mark = row.infra
       ? "INFRA"
       : row.pass
@@ -72,11 +85,7 @@ for (const model of args.models.split(",")) {
   }
   const summary = { model, label: args.label, ...summarize(rows) };
   summaries.push(summary);
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  await writeFile(
-    `lab/runs/${checkSet.site}.${args.label}.${fileSafe(model)}.${stamp}.json`,
-    JSON.stringify({ summary, rows }, null, 2),
-  );
+  await save();
 }
 
 console.log(
