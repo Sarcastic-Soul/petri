@@ -235,3 +235,20 @@ Gemini free pools on our account (per model, so each model has its own quota):
 - Gemini 3.8 Flash, 3.6 Flash, 3 Flash, 2.5 Flash, 2.5 Flash Lite, Gemini 4 Hydrogen: 5 RPM, 20 RPD each (~120/day). Strong baseline only.
 - Gemini Embedding 1 and 2: 100 RPM, 1K RPD each. Fact matching for checks.
 - Gemini 3.1 Pro and 2.5 Pro: 0 (not free).
+
+## 12. Status (2026-11-30, end of day)
+
+Kill test: go, with the narrower claim (see `kill_test.md`). Built and live at https://petri-agents.vercel.app:
+- Pages: Bench (home, model switch over recorded pass rates, four quoted answers), site reports (`/sites/<key>`: baselines per model with cost per 1,000 chats, fitness chart, every check before/after, instruction diff), Lab (step-through replay of a recorded run, CLI usage), Method, Ask (agent runtime mounted, Petri's own network).
+- Petri's network `public/petri.hocon`: one front agent, 4 read actions (`get_bench`, `get_site_report`, `get_check`, `get_method`) shared with every site through the bridge. `build_network.mjs` passes; `check_partner.mjs` on the live URL: "can be called from other sites". Own check set `lab/checks/petri.json`: 8/9 on Flash-Lite.
+- Data path: curated runs in `lab/recorded/` -> `node lab/export.mjs` -> `public/data/bench.json`. Site reads only this file.
+- Agentify scripts vendored in `scripts/agentify/` (runtime symlinked to `public/runtime`).
+
+Not done yet (next):
+1. More sites on the bench. Bounty Desk checks written (`lab/checks/bountydesk.json`, `loadSite` now fires DOMContentLoaded); Deadline Desk and Spare Hours return HTTP 402; Memory Policy Audit needs a Worker in Node; BEZEN has no actions.
+2. Repeat-scored (`--repeats 2`) runs on Recalled? and one more site so held-out gains are measurable.
+3. Free-default model proxy (`/api/llm`) so judges can chat without a key; today the Ask page needs the visitor's key.
+4. Output-guard runtime patch as an opt-in, and an upstream `output_guards` proposal.
+5. WebMCP shim and A2A agent card; NANDA listing; PR to `docs/agentic_websites.md`.
+6. Arena page (attacks per generation) once more injection runs exist.
+7. Owner outreach (drafts in `notes/outreach.md`, not sent).
