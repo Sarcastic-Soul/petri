@@ -49,20 +49,30 @@ export async function proposeMutation(
     );
   }
   const prompt = lines.join("\n");
-  await waitForModelSlot(model, Math.ceil((SYSTEM.length + prompt.length) / 3));
-  const resp = await modelFetch(`${provider.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+  let resp;
+  // Free Flash-Lite often answers 503 "high demand"; wait and try again.
+  for (let attempt = 0; ; attempt++) {
+    await waitForModelSlot(
       model,
-      temperature,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: lines.join("\n") },
-      ],
-    }),
-  });
+      Math.ceil((SYSTEM.length + prompt.length) / 3),
+    );
+    resp = await modelFetch(`${provider.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        temperature,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: prompt },
+        ],
+      }),
+    });
+    if (![429, 500, 503].includes(resp.status) || attempt >= 5) break;
+    await resp.text().catch(() => "");
+    await new Promise((r) => setTimeout(r, 15000 * 2 ** attempt));
+  }
   if (!resp.ok)
     throw new Error(
       `mutator HTTP ${resp.status}: ${(await resp.text()).slice(0, 300)}`,

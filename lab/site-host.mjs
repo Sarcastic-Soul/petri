@@ -133,6 +133,10 @@ export function installFetch({
       const json = JSON.parse(body);
       model = json.model;
       if (json.stream) json.stream_options = { include_usage: true };
+      // Evals run greedy unless PETRI_TEMPERATURE says otherwise, so two runs
+      // of the same network give comparable scores.
+      if (json.temperature === undefined)
+        json.temperature = Number(process.env.PETRI_TEMPERATURE ?? 0);
       // Workers AI only accepts string message content.
       if (url.hostname === "api.cloudflare.com") {
         for (const m of json.messages || []) {
