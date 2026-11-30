@@ -103,6 +103,10 @@ export async function loadSite(
     const { registerActions } = await load(manifest.actions.module);
     registerActions({ register: registry.register.bind(registry, scope) });
   }
+  // Page scripts that wait for DOMContentLoaded (to fetch their data) never see it in
+  // the fake DOM unless we fire it; give their fetches a moment to settle.
+  document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  await new Promise((r) => setTimeout(r, 1500));
   const baseline = JSON.parse(await readText(net.hocon));
   return {
     source,

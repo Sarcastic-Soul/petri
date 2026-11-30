@@ -47,3 +47,5 @@ next-env.d.ts
 /lab/runs/
 /.playwright-mcp/
 /cache/
+/.taste-skill/
+/design-options/
