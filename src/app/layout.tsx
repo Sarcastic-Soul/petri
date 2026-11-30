@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import Link from "next/link";
-import Script from "next/script";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -126,7 +125,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
-        <Script src="/webmcp.js" type="module" strategy="afterInteractive" />
+        <script src="/webmcp.js" type="module" async />
       </body>
     </html>
   );
