@@ -35,7 +35,9 @@ export function Assistant() {
         setStatus(
           needsKey
             ? "Petri's agent runs in your browser on your own AI key. Add one in AI model settings below; it stays in this browser."
-            : "Assistant connected. It reads Petri's published results; it cannot run new tests.",
+            : engine.publisherFundedLLM
+              ? "Assistant connected on Petri's free model (Gemini Flash-Lite, limited per visitor). You can also use your own key in AI model settings below."
+              : "Assistant connected on your own key. It reads Petri's published results; it cannot run new tests.",
         );
       } catch (error) {
         console.error("Assistant startup failed", error);
@@ -55,8 +57,9 @@ export function Assistant() {
         {status}
       </output>
       <p className="small muted mt-2 max-w-[70ch]">
-        Your messages and Petri's published results go to the AI provider you
-        choose. Every action here only reads; nothing asks you to confirm.
+        Your messages and Petri's published results go to Google's Gemini API
+        through Petri's server, or to the provider you choose with your own key.
+        Don't share personal details. Every action here only reads.
       </p>
       <div id="agent-app" className="mt-6">
         <div data-ns-slot="header" />
