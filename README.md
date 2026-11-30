@@ -1,18 +1,49 @@
 # Petri
 
-A tuning lab for open agentic websites, built for the Open Agentic Web Challenge.
+Petri tests other websites' public AI agents on a small (3B) model, tunes their instruction text, and publishes every score, diff and answer. Built for the Open Agentic Web Challenge.
 
-Petri takes any site's public agent network, builds checks from the site's own pages, and evolves the network's instructions so it keeps its accuracy on cheap or in-browser models and resists prompt injection. Results come back as a reviewable diff.
+Live: https://petri-agents.vercel.app
 
-Status: early work in progress. The plan is in `notes/PLAN.md`.
+## What it found
 
-## Develop
+On three real agentic sites, large models (Gemma 4 26B, Gemini 3.5 Flash-Lite) passed 83 to 100% of each site's own checks. IBM Granite 4.0 Micro (3B) passed 53 to 83%. Tuning only the instruction text raised Recalled? from 88% to 98% on train checks with 21% fewer prompt tokens; held-out checks did not change, and the other two sites showed no real gain. One role-swap injection beat every instruction version; a fixed output guard stops it. Details and every recorded answer are on the site.
+
+## How it works
+
+- **Checks** (`lab/checks/*.json`): facts read from the site's own actions with no model in the loop, things it must decline, visitor injections, and attacks planted inside tool results. Each has a train or held-out split.
+- **Evaluator** (`lab/evaluator.mjs`, `lab/site-host.mjs`): runs the site's real network and code headless in Node with a fake DOM, under Node's permission model. Site requests stay on the site's origin; model keys never reach site code.
+- **Scorer** (`lab/score.mjs`): regexes and required tool calls. No model judges.
+- **Evolution** (`lab/evolve.mjs`, `lab/mutator.mjs`, `lab/genome.mjs`): a second model rewrites instruction text only. A child is rejected if it adds a URL, placeholder, agent or string, drops a locked block, or fails `validateNetwork()`.
+- **Guards** (`public/runtime/output-guards.js`): fixed rules on the final answer, turned on with an `output_guards` block in `agent-manifest.json`.
+- **Site** (`src/`): reads only `public/data/bench.json`, which `node lab/export.mjs` builds from the curated runs in `lab/recorded/`.
+
+Petri is itself an open agentic website: `public/agent-manifest.json`, `public/petri.network.json` (from `public/petri.hocon`), four read actions shared with every site through `public/bridge/`, a WebMCP registration (`public/webmcp.js`) and an A2A card (`public/.well-known/agent-card.json`). Other sites can call it at `https://petri-agents.vercel.app/petri`.
+
+## Run it
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev                 # the site
+pnpm test:lab            # lab unit tests
+pnpm lint && pnpm build
+
+# score a site (needs keys in .env.local: GEMINI_API_KEY and/or CLOUDFLARE_*)
+lab/safe-node.sh --env-file=.env.local lab/run-baseline.mjs \
+  --checks lab/checks/recalled.json --models @cf/ibm-granite/granite-4.0-h-micro
+lab/safe-node.sh --env-file=.env.local lab/evolve.mjs \
+  --checks lab/checks/recalled.json --target @cf/ibm-granite/granite-4.0-h-micro
+
+# rebuild Petri's own network and check it
+node scripts/agentify/scripts/build_network.mjs public/petri.hocon \
+  --manifest public/agent-manifest.json --runtime public/runtime --check
 ```
+
+All model calls in the recorded runs used free tiers (Cloudflare Workers AI, Google AI Studio).
+
+## Credits
+
+The browser runtime in `public/runtime/` and the scripts in `scripts/agentify/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0), itself based on nsdeploy. Petri's edits to the runtime are listed in `public/runtime/README.md`. `fixtures/sites/guesthouse_agentified` is that repo's example site.
 
 ## License
 
-MIT
+MIT for Petri's own code. Third-party parts keep their licences.
