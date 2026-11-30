@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import Link from "next/link";
+import { NavLinks } from "@/components/nav-links";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -10,6 +11,15 @@ const hanken = Hanken_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://petri-agents.vercel.app"),
+  alternates: {
+    types: {
+      "text/plain": "/llms.txt",
+      "application/json": "/data/bench.json",
+    },
+  },
+  openGraph: { type: "website", siteName: "Petri" },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "Petri: small models, real sites",
     template: "%s · Petri",
@@ -32,25 +42,8 @@ function Nav() {
         />
         Petri
       </Link>
-      <nav
-        aria-label="Main"
-        className="flex flex-wrap items-center gap-x-6 gap-y-2"
-      >
-        <Link href="/#bench" className="no-underline hover:underline">
-          Bench
-        </Link>
-        <Link href="/lab" className="no-underline hover:underline">
-          Lab
-        </Link>
-        <Link href="/arena" className="no-underline hover:underline">
-          Arena
-        </Link>
-        <Link href="/method" className="no-underline hover:underline">
-          Method
-        </Link>
-        <Link href="/ask" className="btn">
-          Ask Petri
-        </Link>
+      <nav aria-label="Main" className="flex items-center gap-x-4 sm:gap-x-6">
+        <NavLinks />
       </nav>
     </header>
   );
@@ -100,6 +93,11 @@ function Footer() {
                 Raw results (bench.json)
               </a>
             </li>
+            <li>
+              <a className="underline" href="/llms.txt">
+                llms.txt for agents
+              </a>
+            </li>
           </ul>
           <p className="small" style={{ color: "#d6d6cf" }}>
             Built for the Open Agentic Web Challenge, 2026. MIT licence.
@@ -110,10 +108,47 @@ function Footer() {
   );
 }
 
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://petri-agents.vercel.app/#site",
+      name: "Petri",
+      url: "https://petri-agents.vercel.app/",
+      description:
+        "Tests public agentic websites on a 3B model, tunes their instruction text, and publishes every score, diff and answer.",
+    },
+    {
+      "@type": "Dataset",
+      name: "Petri bench: agentic websites on small models",
+      url: "https://petri-agents.vercel.app/",
+      license: "https://opensource.org/license/mit",
+      distribution: {
+        "@type": "DataDownload",
+        encodingFormat: "application/json",
+        contentUrl: "https://petri-agents.vercel.app/data/bench.json",
+      },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Petri agent network",
+      applicationCategory: "DeveloperApplication",
+      url: "https://petri-agents.vercel.app/petri",
+      offers: { "@type": "Offer", price: "0" },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${hanken.variable} antialiased`}>
       <body className="flex min-h-svh flex-col">
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built above
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:p-3"

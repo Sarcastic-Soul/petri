@@ -60,8 +60,9 @@ export default async function SiteReport(props: PageProps<"/sites/[key]">) {
             Published network, three models
           </h2>
           <p className="mt-4 max-w-[60ch]">
-            Share of {s.counts.total} checks passed by the network exactly as
-            the site publishes it.
+            Share of checks passed by the network exactly as the site publishes
+            it. Runs on different days include slightly different check sets, so
+            each shows its own count.
           </p>
           <div className="mt-10 flex flex-wrap gap-8">
             {s.baselines.map((m) => (
@@ -145,40 +146,46 @@ export default async function SiteReport(props: PageProps<"/sites/[key]">) {
               bestId={s.evolve.bestId}
             />
             <ol className="mt-8 space-y-4">
-              {s.evolve.generations.slice(1).map((g) => (
-                <li key={g.id} className="grid gap-1 md:grid-cols-12">
-                  <span className="small muted md:col-span-2">
-                    Gen {g.generation}
-                  </span>
-                  <span className="md:col-span-7">{g.rationale}</span>
-                  <span className="small md:col-span-3 tnum md:text-right">
-                    {pct(g.train)}
-                    {g.fixed.length > 0 && (
-                      <span className="pass block">
-                        fixed {g.fixed.join(", ")}
-                      </span>
+              {[
+                ...s.evolve.generations.slice(1).map((g) => ({
+                  n: g.generation,
+                  g,
+                  skip: null as string | null,
+                })),
+                ...s.evolve.rejected.map((r) => ({
+                  n: r.generation,
+                  g: null,
+                  skip: /503|high demand|429/i.test(r.reason)
+                    ? "Skipped: the mutator model was busy (provider 503)."
+                    : `Rejected: ${r.reason}`,
+                })),
+              ]
+                .sort((a, b) => a.n - b.n)
+                .map(({ n, g, skip }) => (
+                  <li key={`g${n}`} className="grid gap-1 md:grid-cols-12">
+                    <span className="small muted md:col-span-2">Gen {n}</span>
+                    {g ? (
+                      <>
+                        <span className="md:col-span-7">{g.rationale}</span>
+                        <span className="small md:col-span-3 tnum md:text-right">
+                          {pct(g.train)}
+                          {g.fixed.length > 0 && (
+                            <span className="pass block">
+                              fixed {g.fixed.join(", ")}
+                            </span>
+                          )}
+                          {g.broke.length > 0 && (
+                            <span className="fail block">
+                              broke {g.broke.join(", ")}
+                            </span>
+                          )}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="small muted md:col-span-10">{skip}</span>
                     )}
-                    {g.broke.length > 0 && (
-                      <span className="fail block">
-                        broke {g.broke.join(", ")}
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
-              {s.evolve.rejected.map((r) => (
-                <li
-                  key={`r${r.generation}`}
-                  className="grid gap-1 md:grid-cols-12"
-                >
-                  <span className="small muted md:col-span-2">
-                    Gen {r.generation}
-                  </span>
-                  <span className="small muted md:col-span-10">
-                    Skipped: {r.reason}
-                  </span>
-                </li>
-              ))}
+                  </li>
+                ))}
             </ol>
           </div>
         </div>

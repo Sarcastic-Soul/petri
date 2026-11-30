@@ -1,4 +1,10 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowRight,
+  ArrowsClockwise,
+  ListChecks,
+  Robot,
+  Scales,
+} from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { ModelSwitch } from "@/components/model-switch";
 import { Transcript } from "@/components/transcript";
@@ -250,21 +256,25 @@ export default function Home() {
         <div className="grid md:grid-cols-2 xl:grid-cols-4">
           {[
             {
+              Icon: ListChecks,
               bg: "var(--field-1)",
               head: "First, checks from the site.",
               body: "Facts read from the site's own tools, things it must decline, and injection attempts, some planted inside tool results.",
             },
             {
+              Icon: Robot,
               bg: "var(--field-3)",
               head: "Then, the small model answers.",
               body: "The site's real network runs headless in Node, on its own code, at temperature 0. Code scores every answer. No model judges.",
             },
             {
+              Icon: ArrowsClockwise,
               bg: "var(--field-4)",
               head: "Then, the instructions change.",
               body: "A second model reads the failures and rewrites instruction text only. Tools, links and actions never change.",
             },
             {
+              Icon: Scales,
               bg: "var(--field-2)",
               head: "Last, the held-out test.",
               body: "The best version answers questions the tuner never saw. You get the diff to review, never an automatic change.",
@@ -283,6 +293,12 @@ export default function Home() {
                 <span />
               )}
               <div className="rise">
+                <f.Icon
+                  size={56}
+                  weight="light"
+                  aria-hidden="true"
+                  className="mb-6"
+                />
                 <p className="text-[clamp(1.375rem,2vw,2rem)] leading-tight font-medium tracking-tight">
                   {f.head}
                 </p>
