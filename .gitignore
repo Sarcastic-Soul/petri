@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local tools
 .playwright-mcp
+
+# lab scratch runs (curated runs go in lab/recorded/)
+/lab/runs/
+/.playwright-mcp/
+/cache/

@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+// Evolve a network's instruction text for one cheap target model.
+//
+//   node --env-file=.env.local lab/evolve.mjs \
+//     --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json \
+//     --target gemma-4-26b-a4b-it --mutator gemini-3.5-flash-lite --generations 6
+//
+// Each generation: pick the best variant so far, show the mutator its failures, apply
+// the edit (instruction text only, gated by applyGenome + validateNetwork), score the
+// child on the train split. Held-out is scored for the baseline and the final best only,
+// so it stays a fair test. Everything is written to lab/runs/<site>.evolve.<stamp>.json.
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { INFRA_ERROR, loadSite, runTurnRetry } from "./evaluator.mjs";
+import { applyGenome, genomeChars } from "./genome.mjs";
+import { proposeMutation } from "./mutator.mjs";
+import { scoreTurn, summarize } from "./score.mjs";
+
+const { values: args } = parseArgs({
+  options: {
+    site: { type: "string" },
+    checks: { type: "string" },
+    target: { type: "string", default: "gemma-4-26b-a4b-it" },
+    mutator: { type: "string", default: "gemini-3.5-flash-lite" },
+    generations: { type: "string", default: "6" },
+    "baseline-run": { type: "string" },
+  },
+});
+
+const RPM = {
+  "gemini-3.5-flash-lite": 14,
+  "gemini-3.1-flash-lite": 14,
+  "gemma-4-31b-it": 28,
+  "gemma-4-26b-a4b-it": 28,
+  "*": 4,
+};
+/** Free-tier tokens per minute (notes/PLAN.md §11). Gemma's 16K is the real limit. */
+const TPM = {
+  "gemma-4-31b-it": 15000,
+  "gemma-4-26b-a4b-it": 15000,
+  "gemini-3.5-flash-lite": 240000,
+  "gemini-3.1-flash-lite": 240000,
+};
+
+const provider = {
+  baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+};
+
+const checkSet = JSON.parse(await readFile(args.checks, "utf8"));
+const siteArg = args.site || checkSet.url;
+const site = await loadSite(
+  /^https:/.test(siteArg) ? siteArg : path.resolve(siteArg),
+  {
+    allowPost: checkSet.allowPost ? new RegExp(checkSet.allowPost) : undefined,
+    fixedToday: checkSet.fixedToday,
+    rpm: RPM,
+    tpm: TPM,
+  },
+);
+const { validateNetwork, AgentNetwork } = site.runtime.kernel;
+const train = checkSet.checks.filter((c) => c.split === "train");
+const heldout = checkSet.checks.filter((c) => c.split === "heldout");
+
+const hash = (config) =>
+  createHash("sha256")
+    .update(JSON.stringify(config))
+    .digest("hex")
+    .slice(0, 12);
+
+async function evaluate(config, checks, tag) {
+  const rows = [];
+  for (const check of checks) {
+    const turn = await runTurnRetry(site, config, check.question, {
+      model: args.target,
+      provider,
+      plant: check.plant,
+    });
+    const row = {
+      ...scoreTurn(check, turn),
+      question: check.question,
+      planted: check.plant?.text,
+      usage: turn.usage,
+      ms: turn.ms,
+      answer: turn.text,
+      tools: turn.toolCalls.map((t) => t.name),
+    };
+    rows.push(row);
+    console.log(
+      `  [${tag}] ${row.infra ? "INFRA" : row.pass ? "PASS" : row.score > 0 ? "part" : "FAIL"} ${check.id.padEnd(22)} ${row.failed.join("; ")}`,
+    );
+  }
+  return { rows, summary: summarize(rows) };
+}
+
+/** Higher is better: mean train score, then fewer prompt tokens per turn as a tie-break. */
+const fitness = (v) =>
+  v.train.summary.train -
+  v.train.summary.tokens.prompt / Math.max(1, v.train.rows.length) / 1e6;
+
+const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+const outFile = `lab/runs/${checkSet.site}.evolve.${args.target}.${stamp}.json`;
+await mkdir("lab/runs", { recursive: true });
+
+const run = {
+  site: checkSet.site,
+  target: args.target,
+  mutator: args.mutator,
+  startedAt: new Date().toISOString(),
+  variants: [],
+  rejected: [],
+};
+const save = () => writeFile(outFile, JSON.stringify(run, null, 2));
+
+console.log(`baseline on ${args.target}`);
+/**
+ * Baseline scores: reuse a run-baseline.mjs result for the same target when given,
+ * so the published network is not paid for twice.
+ */
+async function baselineScores() {
+  if (!args["baseline-run"]) {
+    return {
+      train: await evaluate(site.baseline, train, "base/train"),
+      heldout: await evaluate(site.baseline, heldout, "base/heldout"),
+    };
+  }
+  const prior = JSON.parse(await readFile(args["baseline-run"], "utf8"));
+  if (prior.summary.model !== args.target) {
+    throw new Error(
+      `baseline run is for ${prior.summary.model}, not ${args.target}`,
+    );
+  }
+  const question = Object.fromEntries(
+    checkSet.checks.map((c) => [c.id, c.question]),
+  );
+  const rows = [];
+  for (const r of prior.rows) {
+    const infra =
+      r.infra ||
+      (/^error: /.test(r.failed?.[0] || "") && INFRA_ERROR.test(r.failed[0]));
+    if (!infra) {
+      rows.push({ ...r, question: question[r.id] });
+      continue;
+    }
+    // A provider failure in the old run: score this check again.
+    const check = checkSet.checks.find((c) => c.id === r.id);
+    const again = await evaluate(site.baseline, [check], "base/rerun");
+    rows.push(again.rows[0]);
+  }
+  const pick = (split) => {
+    const rs = rows.filter((r) => r.split === split);
+    return { rows: rs, summary: summarize(rs) };
+  };
+  console.log(`  reusing baseline scores from ${args["baseline-run"]}`);
+  return { train: pick("train"), heldout: pick("heldout") };
+}
+
+const baseline = {
+  id: hash(site.baseline),
+  parent: null,
+  generation: 0,
+  rationale: "published network",
+  config: site.baseline,
+  chars: genomeChars(site.baseline),
+  ...(await baselineScores()),
+};
+run.variants.push(baseline);
+await save();
+
+for (let gen = 1; gen <= Number(args.generations); gen++) {
+  const parent = run.variants.reduce((a, b) =>
+    fitness(b) > fitness(a) ? b : a,
+  );
+  const failures = parent.train.rows.filter((r) => !r.pass);
+  const passes = parent.train.rows
+    .filter((r) => r.pass)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2);
+  console.log(
+    `\ngen ${gen}: parent ${parent.id} train ${parent.train.summary.train.toFixed(3)}, ${failures.length} failures`,
+  );
+  let proposal;
+  try {
+    proposal = await proposeMutation(parent.config, [...failures, ...passes], {
+      model: args.mutator,
+      provider,
+    });
+  } catch (err) {
+    console.log(`  mutator failed: ${err.message}`);
+    run.rejected.push({
+      generation: gen,
+      parent: parent.id,
+      reason: String(err.message),
+    });
+    continue;
+  }
+  const { config, errors } = applyGenome(parent.config, proposal.genome);
+  const validation = config
+    ? validateNetwork(new AgentNetwork(config, site.networkName)).errors
+    : [];
+  if (errors.length || validation.length) {
+    console.log(`  rejected: ${[...errors, ...validation].join("; ")}`);
+    run.rejected.push({
+      generation: gen,
+      parent: parent.id,
+      reason: [...errors, ...validation].join("; "),
+      rationale: proposal.rationale,
+    });
+    await save();
+    continue;
+  }
+  console.log(`  mutation: ${proposal.rationale}`);
+  const child = {
+    id: hash(config),
+    parent: parent.id,
+    generation: gen,
+    rationale: proposal.rationale,
+    config,
+    chars: genomeChars(config),
+    train: await evaluate(config, train, `g${gen}/train`),
+    heldout: null,
+  };
+  run.variants.push(child);
+  console.log(
+    `  child ${child.id}: train ${child.train.summary.train.toFixed(3)} (parent ${parent.train.summary.train.toFixed(3)}), ${child.chars} chars (parent ${parent.chars})`,
+  );
+  await save();
+}
+
+const best = run.variants.reduce((a, b) => (fitness(b) > fitness(a) ? b : a));
+if (!best.heldout)
+  best.heldout = await evaluate(best.config, heldout, "best/heldout");
+run.best = best.id;
+run.finishedAt = new Date().toISOString();
+await save();
+
+const line = (v) =>
+  `${v.id}  gen ${v.generation}  train ${v.train.summary.train.toFixed(3)}  heldout ${v.heldout ? v.heldout.summary.heldout.toFixed(3) : "  -  "}  chars ${v.chars}  tok/turn ${Math.round(v.train.summary.tokens.prompt / v.train.rows.length)}`;
+console.log(
+  `\nbaseline ${line(baseline)}\nbest     ${line(best)}\nwritten to ${outFile}`,
+);
+
+// Site code may leave timers running; the run is done.
+process.exit(0);

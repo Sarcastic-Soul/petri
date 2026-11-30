@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "test:lab": "node --test 'lab/test/*.test.mjs'",
+    "lab:baseline": "node --env-file=.env.local lab/run-baseline.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json",
+    "lab:evolve": "node --env-file=.env.local lab/evolve.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -20,6 +23,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "linkedom": "^0.18.15",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

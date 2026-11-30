@@ -7,7 +7,16 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build"]
+    "includes": [
+      "**",
+      "!node_modules",
+      "!.next",
+      "!dist",
+      "!build",
+      "!fixtures",
+      "!lab/runs",
+      "!.playwright-mcp"
+    ]
   },
   "formatter": {
     "enabled": true,
