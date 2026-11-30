@@ -22,9 +22,13 @@ export class PetriData {
       .toLowerCase()
       .trim();
     if (!q) return null;
+    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length > 3);
     return (
       data.sites.find((s) => s.key === q) ||
       data.sites.find((s) => s.name.toLowerCase().includes(q)) ||
+      data.sites.find((s) =>
+        words.some((w) => s.name.toLowerCase().includes(w)),
+      ) ||
       data.sites.find(
         (s) =>
           (s.url || "").toLowerCase().includes(q) ||
