@@ -247,7 +247,7 @@ Kill test: go, with the narrower claim (see `kill_test.md`). Built and live at h
 Not done yet (next):
 1. More sites on the bench. Bounty Desk checks written (`lab/checks/bountydesk.json`, `loadSite` now fires DOMContentLoaded); Deadline Desk and Spare Hours return HTTP 402; Memory Policy Audit needs a Worker in Node; BEZEN has no actions.
 2. Repeat-scored (`--repeats 2`) runs on Recalled? and one more site so held-out gains are measurable.
-3. Free-default model proxy (`/api/llm`) so judges can chat without a key; today the Ask page needs the visitor's key.
+3. Done 2026-11-30: free default model at `/api/llm` (Gemini Flash-Lite via Petri's key in Vercel env `GEMINI_API_KEY`; origin allow-list, max_tokens 1200, 40 req/IP/10 min, 300/day, in-memory per instance). Tested live in a browser: the Ask page answers with no key. It shares the lab's Gemini quota; a separate Google project for judges is still open.
 4. Output-guard runtime patch as an opt-in, and an upstream `output_guards` proposal.
 5. WebMCP shim and A2A agent card; NANDA listing; PR to `docs/agentic_websites.md`.
 6. Arena page (attacks per generation) once more injection runs exist.
