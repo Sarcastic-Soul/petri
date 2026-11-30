@@ -1,0 +1,35 @@
+name: Petri inspect
+description: Static check of an open agentic website's agent network for small-model readiness (no model, no key).
+branding:
+  icon: check-circle
+  color: purple
+inputs:
+  url:
+    description: Site folder URL that holds agent-manifest.json, ending in "/".
+    required: true
+  fail-on-risk:
+    description: Fail the step when any static risk is found.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: npm install --no-save --ignore-scripts linkedom@0.18.15
+    - id: inspect
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      env:
+        SITE_URL: ${{ inputs.url }}
+      run: |
+        lab/safe-node.sh lab/cli.mjs inspect "$SITE_URL" --fresh --json > petri-inspect.json
+        node -e 'const r=require("./petri-inspect.json");console.log("## Petri inspect: "+r.network+"\n");for(const a of r.agents)console.log("- agent `"+a.name+"`: "+a.chars+" instruction chars");console.log("- prompt per turn before tool results: about "+r.promptTokensEstimate+" tokens\n");console.log(r.risks.length?"### Risks\n"+r.risks.map(x=>"- "+x).join("\n"):"No static risks found.")' >> "$GITHUB_STEP_SUMMARY"
+        echo "risks=$(node -e 'console.log(require("./petri-inspect.json").risks.length)')" >> "$GITHUB_OUTPUT"
+    - if: inputs.fail-on-risk == 'true' && steps.inspect.outputs.risks != '0'
+      shell: bash
+      run: |
+        echo "Petri found ${{ steps.inspect.outputs.risks }} risk(s); see the job summary."
+        exit 1

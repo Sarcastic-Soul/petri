@@ -27,6 +27,15 @@ pnpm petri score https://chen931222.github.io/recalled/ \
   --checks lab/checks/recalled.json --model @cf/ibm-granite/granite-4.0-h-micro
 ```
 
+As a GitHub Action in another site's repo:
+
+```yaml
+- uses: Sarcastic-Soul/petri/action@main
+  with:
+    url: https://your-site.example/
+    fail-on-risk: "false"
+```
+
 `inspect` lists a site's agents, instruction sizes, actions, partners, a prompt-size estimate and static risks (no data-not-instructions rule, long instructions, write actions, no output guards). `score` runs the site's own network against a checks file. Site code runs under Node's permission model (`lab/safe-node.sh`).
 
 ## Run it
