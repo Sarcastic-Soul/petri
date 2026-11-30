@@ -7,7 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { INFRA_ERROR, loadSite, runTurnRetry } from "./evaluator.mjs";
-import { RPM, TPM } from "./limits.mjs";
+import { providerFor, RPM, TPM } from "./limits.mjs";
 import { scoreTurn, summarize } from "./score.mjs";
 
 const { values: args } = parseArgs({
@@ -46,9 +46,7 @@ for (const old of prior.rows) {
     }
     turn = await runTurnRetry(site, site.baseline, check.question, {
       model,
-      provider: {
-        baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-      },
+      provider: providerFor(model),
       plant: check.plant,
     });
     turn = { ...turn, tools: turn.toolCalls.map((t) => t.name) };

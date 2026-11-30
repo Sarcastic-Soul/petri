@@ -10,7 +10,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadSite, runTurnRetry } from "./evaluator.mjs";
-import { providerFor, RPM, TPM } from "./limits.mjs";
+import { fileSafe, providerFor, RPM, TPM } from "./limits.mjs";
 import { scoreTurn, summarize } from "./score.mjs";
 
 const { values: args } = parseArgs({
@@ -74,7 +74,7 @@ for (const model of args.models.split(",")) {
   summaries.push(summary);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   await writeFile(
-    `lab/runs/${checkSet.site}.${args.label}.${model.replace(/^@cf\//, "cf-").replace(/\//g, "_")}.${stamp}.json`,
+    `lab/runs/${checkSet.site}.${args.label}.${fileSafe(model)}.${stamp}.json`,
     JSON.stringify({ summary, rows }, null, 2),
   );
 }

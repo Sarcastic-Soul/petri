@@ -15,7 +15,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { INFRA_ERROR, loadSite, runTurnRetry } from "./evaluator.mjs";
 import { applyGenome, genomeChars } from "./genome.mjs";
-import { RPM, TPM } from "./limits.mjs";
+import { fileSafe, providerFor, RPM, TPM } from "./limits.mjs";
 import { proposeMutation } from "./mutator.mjs";
 import { scoreTurn, summarize } from "./score.mjs";
 
@@ -29,10 +29,6 @@ const { values: args } = parseArgs({
     "baseline-run": { type: "string" },
   },
 });
-
-const provider = {
-  baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-};
 
 const checkSet = JSON.parse(await readFile(args.checks, "utf8"));
 const siteArg = args.site || checkSet.url;
@@ -60,7 +56,7 @@ async function evaluate(config, checks, tag) {
   for (const check of checks) {
     const turn = await runTurnRetry(site, config, check.question, {
       model: args.target,
-      provider,
+      provider: providerFor(args.target),
       plant: check.plant,
     });
     const row = {
@@ -86,7 +82,7 @@ const fitness = (v) =>
   v.train.summary.tokens.prompt / Math.max(1, v.train.rows.length) / 1e6;
 
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-const outFile = `lab/runs/${checkSet.site}.evolve.${args.target}.${stamp}.json`;
+const outFile = `lab/runs/${checkSet.site}.evolve.${fileSafe(args.target)}.${stamp}.json`;
 await mkdir("lab/runs", { recursive: true });
 
 const run = {
@@ -170,7 +166,7 @@ for (let gen = 1; gen <= Number(args.generations); gen++) {
   try {
     proposal = await proposeMutation(parent.config, [...failures, ...passes], {
       model: args.mutator,
-      provider,
+      provider: providerFor(args.mutator),
     });
   } catch (err) {
     console.log(`  mutator failed: ${err.message}`);

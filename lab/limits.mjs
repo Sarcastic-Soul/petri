@@ -37,3 +37,7 @@ export function providerFor(model) {
   }
   return { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai" };
 }
+
+/** Model id as a file-name part: "@cf/ibm-granite/x" becomes "cf-ibm-granite_x". */
+export const fileSafe = (model) =>
+  model.replace(/^@cf\//, "cf-").replace(/\//g, "_");

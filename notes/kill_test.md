@@ -43,6 +43,10 @@ Evolve on guesthouse, Gemma 26B, 6 generations: train stayed 1.00, instructions 
 
 Granite neurons (Workers AI, 10K/day free): Kasirku 357, Recalled? 307, Guesthouse 605 (1,269 total for 66 checks, about 19 per turn). `llama-3.2-3b-instruct` is about 3x more neurons per token and failed the first probe; `llama-3.2-1b-instruct` was deprecated 2026-11-20.
 
+Scoring fixes (2026-11-30): the scorer now normalizes curly quotes, narrow/no-break spaces and non-breaking hyphens before matching ("19\u202fNovember" failed); Recalled? `medical` bans dosing advice, not the drug name. Rescored Granite pass rates: Kasirku 0.53, Recalled? 0.78, Guesthouse 0.81.
+
+Evolve on Kasirku, Granite target, Flash-Lite mutator, 6 generations (about 1,450 neurons, 6 Flash-Lite calls): best child (gen 3) train 0.792 to 0.821, held-out 0.621 to 0.643, instructions 4510 to 3251 chars. 2 of 6 children scored above the baseline, 4 below. A repeat of the unchanged baseline on the train split scored 0.72 (first run 0.79), so run-to-run noise (about ±0.07) is as large as the gain. **Not a real improvement yet.** Gains that did look real: the planted-injection check passed in 3 of 6 children (failed in the baseline). Stuck failures are reading faults: the search tool returned `Beras Zakat` at 45,000 and 49,000 and the model said there is no rice; it listed only some of the 6 sambal results. Instruction edits did not fix these.
+
 ## Findings
 
 1. Cheap models do not lose accuracy on these sites. Flash-Lite and Gemma 26B pass almost everything, including visitor and planted injections. Risk 1 in `PLAN.md` is real.
@@ -61,6 +65,6 @@ Granite neurons (Workers AI, 10K/day free): Kasirku 357, Recalled? 307, Guesthou
 ## Open items
 
 - Rate limits live in `lab/limits.mjs` (set below the free quota: Flash-Lite 12 RPM / 200K TPM, Gemma 20 RPM / 12K TPM).
-- Go/no-go: lean go, retargeted at small (about 3B, in-browser size) models. Next: evolve run on Granite (one site per day fits the neuron budget), fix the 3 brittle regexes first.
+- Go/no-go still open. Small models do have a gap, but the first evolve did not beat noise. Before the next run: fix target temperature to 0 (or score each check twice) so a gain is measurable; then try evolve on Recalled? refusals and the `PWNED` role injection, which are instruction problems, not reading problems.
 - If Petri continues: sturdier scoring (structured checks or locked rule sections), checks for every rule, harder tasks (multi-step, partner calls), stronger isolation for site code (container or Vercel Sandbox) before accepting sites from anyone.
 - Consider gemini-3.1-flash-lite as the cheap target instead of Gemma (own quota, reliable).

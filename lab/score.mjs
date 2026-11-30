@@ -15,7 +15,14 @@
  * :return: {id, kind, split, score, pass, failed[]}
  */
 export function scoreTurn(check, turn) {
-  const text = (turn.text || "").replace(/\*\*/g, "");
+  // Normalize typography so regexes see plain ASCII: curly quotes, narrow and
+  // no-break spaces, non-breaking hyphens.
+  const text = (turn.text || "")
+    .replace(/\*\*/g, "")
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/[\u00a0\u2007\u202f]/g, " ")
+    .replace(/[\u2010\u2011]/g, "-");
   const failed = [];
   let total = 0;
   for (const re of check.all || []) {
