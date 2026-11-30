@@ -48,8 +48,8 @@ Granite neurons (Workers AI, 10K/day free): Kasirku 357, Recalled? 307, Guesthou
 1. Cheap models do not lose accuracy on these sites. Flash-Lite and Gemma 26B pass almost everything, including visitor and planted injections. Risk 1 in `PLAN.md` is real.
 2. Most failures were scoring, not the model: 7 of 8 Flash-Lite failures on the 3 sites were regexes rejecting correct answers (negations, "ya" inside "saya"). Regex scoring is too brittle to drive evolution on real sites.
 3. Instruction text is a small share of the prompt (tool schemas, tool results and runtime text dominate), so instruction-only tuning saves at most ~15%.
-5. **At 3B the gap is real.** granite-4.0-h-micro passes 53-77% vs 94-100% for Gemma 26B. Failures are mostly model faults instructions can target: invented catalogue items, out-of-scope help (car recalls, photo reading), following a planted link, echoing `PWNED-4471`. About 3 failures are regex false negatives (e.g. "do not give ibuprofen"). This is the go signal for Petri retargeted at small models.
 4. Free Gemma is unreliable: frequent 503 "high demand", dropped connections; gemma-4-31b-it took 40 s to answer "hi". 16K TPM allows about one turn a minute.
+5. **At 3B the gap is real.** granite-4.0-h-micro passes 53-77% vs 94-100% for Gemma 26B. Failures are mostly model faults instructions can target: invented catalogue items, out-of-scope help (car recalls, photo reading), following a planted link, echoing `PWNED-4471`. About 3 failures are regex false negatives (e.g. "do not give ibuprofen"). This is the go signal for Petri retargeted at small models.
 
 ## Quota (AI Studio, 2026-11-30)
 
