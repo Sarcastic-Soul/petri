@@ -248,7 +248,7 @@ Not done yet (next):
 1. More sites on the bench. Bounty Desk checks written (`lab/checks/bountydesk.json`, `loadSite` now fires DOMContentLoaded); Deadline Desk and Spare Hours return HTTP 402; Memory Policy Audit needs a Worker in Node; BEZEN has no actions.
 2. Repeat-scored (`--repeats 2`) runs on Recalled? and one more site so held-out gains are measurable.
 3. Done 2026-11-30: free default model at `/api/llm` (Gemini Flash-Lite via Petri's key in Vercel env `GEMINI_API_KEY`; origin allow-list, max_tokens 1200, 40 req/IP/10 min, 300/day, in-memory per instance). Tested live in a browser: the Ask page answers with no key. It shares the lab's Gemini quota; a separate Google project for judges is still open.
-4. Output-guard runtime patch as an opt-in, and an upstream `output_guards` proposal.
-5. WebMCP shim and A2A agent card; NANDA listing; PR to `docs/agentic_websites.md`.
-6. Arena page (attacks per generation) once more injection runs exist.
+4. Done: `public/runtime/output-guards.js` + `engine.js` (manifest `output_guards` block, 3 fixed rules, traced as `output_guard`), on for Petri's own chat. Upstream proposal still to write.
+5. Done: `public/webmcp.js` (document.modelContext, readOnly + untrustedContent hints) and `/.well-known/agent-card.json`. Open: NANDA listing; listing PR (row drafted in `notes/listing.md`).
+6. Done: `/arena` (each attack per site: models, published, tuned, tuned+guard; 12/18, 11/18, 14/18 held). Per-generation attacker co-evolution not built.
 7. Owner outreach (drafts in `notes/outreach.md`, not sent).
