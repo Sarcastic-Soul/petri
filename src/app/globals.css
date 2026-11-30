@@ -1,26 +1,309 @@
 @import "tailwindcss";
 
+/* Petri. One motif: the culture dish, a circle, carries every score and the action. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f6f3;
+  --surface: #e9e9e4;
+  --ink: #141413;
+  --muted: #5e5e59;
+  --accent: #b80d62;
+  --accent-ink: #fafafa;
+  --field-1: #a9b8f4;
+  --field-2: #c3ef9f;
+  --field-3: #fbd982;
+  --field-4: #8ff0f2;
+  --pass: #1f6b3a;
+  --fail: #8c1d14;
+
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-hero: clamp(2.75rem, 1rem + 6.4vw, 7.25rem);
+
+  --margin: clamp(16px, 3vw, 32px);
+  --gap-section: clamp(96px, 12vw, 200px);
+  --radius: 0px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-hanken);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-size: var(--step-body);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+}
+
+.wrap {
+  width: 100%;
+  padding-inline: var(--margin);
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+.display {
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+
+.h-hero {
+  font-size: var(--step-hero);
+}
+
+.h-sec {
+  font-size: var(--step-head);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.lead {
+  font-size: var(--step-lead);
+  line-height: 1.3;
+  max-width: 34ch;
+}
+
+.small {
+  font-size: var(--step-small);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The one button: a filled pill, the dish seen from above. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0 1.4em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.btn:hover {
+  background: #9a0a52;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-quiet {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn-quiet:hover {
+  background: #33332f;
+}
+
+/* Dish: the motif. A circle holding one score. */
+.dish {
+  border-radius: 999px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 999px;
+  vertical-align: 0.04em;
+  flex: none;
+}
+
+.pass {
+  color: var(--pass);
+}
+
+.fail {
+  color: var(--fail);
+}
+
+table.data {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+table.data th,
+table.data td {
+  text-align: left;
+  padding: 0.7em 1em 0.7em 0;
+  vertical-align: top;
+}
+
+table.data thead th {
+  font-weight: 500;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+
+table.data tbody tr + tr td {
+  border-top: 2px solid var(--surface);
+}
+
+.reveal {
+  animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.reveal-2 {
+  animation-delay: 80ms;
+}
+
+.reveal-3 {
+  animation-delay: 160ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Section parts rise as they scroll in (Chrome, Safari 26+); elsewhere they simply show. */
+@supports (animation-timeline: view()) {
+  .rise {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+  .reveal {
+    animation: none;
+  }
+  .btn {
+    transition: none;
+  }
+}
+
+/* The agent runtime's chat, set to Petri's palette. */
+#agent-app {
+  --ns-font: var(--font-hanken), system-ui, sans-serif;
+  --ns-bg: #fbfbf9;
+  --ns-fg: #141413;
+  --ns-primary: #b80d62;
+  --ns-accent: #8a0a4a;
+  --ns-border: #d3d3cc;
+  --ns-panelbg: #fbfbf9;
+  --ns-msgbg: #ecece6;
+  --ns-muted: #5e5e59;
+}
+
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: min(72svh, 720px);
+}
+
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+}
+
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] {
+  width: auto;
+}
+
+#agent-app .ns-header {
+  flex-wrap: wrap;
+}
+
+#agent-app button {
+  margin: 0;
+}
+
+#agent-app .ns-w-choice {
+  color: var(--ns-fg);
+}
+
+#agent-app .ns-consent {
+  background: #fff6d8;
+}
+
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+
+#agent-app .ns-consent-actions button {
+  white-space: nowrap;
+}
+
+body > dialog h2 {
+  margin: 0 0 12px;
+  font-weight: 500;
+  font-size: 1.25em;
+}
+
+body > dialog button {
+  margin-right: 8px;
 }

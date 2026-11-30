@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "petri",
+      "front_man": "petri_guide",
+      "aliases": [
+        "petri",
+        "petri_guide"
+      ],
+      "url": "petri"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

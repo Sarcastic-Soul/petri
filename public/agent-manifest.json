@@ -1,0 +1,69 @@
+{
+  "brand": "Petri",
+  "networks": [
+    {
+      "name": "petri",
+      "front_man": "petri_guide",
+      "hocon": "./petri.network.json",
+      "description": "Ask which agentic websites Petri has tested, how their agents score on a small model, what tuning changed and what still fails.",
+      "tags": ["agentified-website", "evaluation", "small-models"],
+      "sample_queries": [
+        "Which sites has Petri tested, and how do they score on a small model?",
+        "What did tuning change on Recalled?, and did it hold on the held-out checks?",
+        "Why does the Kasirku shop assistant fail on a 3B model?",
+        "How does Petri score an answer?",
+        "Can you tune my site's agent network right now?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "petri",
+    "front_man": "petri_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#a80d5a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "petri",
+        "front_man": "petri_guide",
+        "aliases": ["petri", "petri_guide"],
+        "url": "petri"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_bench", "get_site_report", "get_check", "get_method"]
+  }
+}

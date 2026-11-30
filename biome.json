@@ -17,6 +17,13 @@
       "!lab/runs",
       "!lab/recorded",
       "!public/data",
+      "!public/runtime",
+      "!public/bridge/action-bridge.html",
+      "!public/bridge/agent-manifest.json",
+      "!public/.well-known",
+      "!public/agent-mcp.json",
+      "!public/petri.network.json",
+      "!scripts/agentify",
       "!.playwright-mcp"
     ]
   },
@@ -46,5 +53,17 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["public/**/*.js"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noStaticOnlyClass": "off"
+          }
+        }
+      }
+    }
+  ]
 }
