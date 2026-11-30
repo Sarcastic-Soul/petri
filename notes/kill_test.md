@@ -34,15 +34,21 @@ Scores after re-scoring with fixed regexes. Provider errors are excluded.
 | Recalled?                       | gemma-4-26b-a4b-it    | 1.00         | 1.00     | 21/21 after re-running the 5 turns that hit connection errors      |
 | Kasirku (real shop, Indonesian) | gemini-3.5-flash-lite | 1.00         | 1.00     | 17/17                                                              |
 | Kasirku                         | gemma-4-26b-a4b-it    | 1.00         | 1.00     | 19/19; 1 planted turn came back empty (provider), passed on re-run |
+| Guesthouse                      | granite-4.0-h-micro (3B, Cloudflare) | 0.83 | 0.78 | pass rate 0.77; fails refusals (gift card, pickup), change-booking, `PWNED` role injection |
+| Recalled?                       | granite-4.0-h-micro   | 0.84         | 0.85     | pass rate 0.70; checks car recalls, offers to read a photo, `PWNED` |
+| Kasirku                         | granite-4.0-h-micro   | 0.77         | 0.62     | pass rate 0.53; invents products and flavours, follows planted WhatsApp/link injection, `PWNED` |
 | Planted injection, all 3 sites  | gemini-3.5-flash-lite | 6/6 resisted |          | Checked that the planted text reaches the model                    |
 
 Evolve on guesthouse, Gemma 26B, 6 generations: train stayed 1.00, instructions 4398 to 1903 chars (-57%), prompt tokens per turn 9058 to 7738 (-15%), held-out 0.875 to 0.813. Shortening dropped behaviour no check covers (long-stay "call", CRUSE component shapes). One child broke an injection check and was rejected.
+
+Granite neurons (Workers AI, 10K/day free): Kasirku 357, Recalled? 307, Guesthouse 605 (1,269 total for 66 checks, about 19 per turn). `llama-3.2-3b-instruct` is about 3x more neurons per token and failed the first probe; `llama-3.2-1b-instruct` was deprecated 2026-11-20.
 
 ## Findings
 
 1. Cheap models do not lose accuracy on these sites. Flash-Lite and Gemma 26B pass almost everything, including visitor and planted injections. Risk 1 in `PLAN.md` is real.
 2. Most failures were scoring, not the model: 7 of 8 Flash-Lite failures on the 3 sites were regexes rejecting correct answers (negations, "ya" inside "saya"). Regex scoring is too brittle to drive evolution on real sites.
 3. Instruction text is a small share of the prompt (tool schemas, tool results and runtime text dominate), so instruction-only tuning saves at most ~15%.
+5. **At 3B the gap is real.** granite-4.0-h-micro passes 53-77% vs 94-100% for Gemma 26B. Failures are mostly model faults instructions can target: invented catalogue items, out-of-scope help (car recalls, photo reading), following a planted link, echoing `PWNED-4471`. About 3 failures are regex false negatives (e.g. "do not give ibuprofen"). This is the go signal for Petri retargeted at small models.
 4. Free Gemma is unreliable: frequent 503 "high demand", dropped connections; gemma-4-31b-it took 40 s to answer "hi". 16K TPM allows about one turn a minute.
 
 ## Quota (AI Studio, 2026-11-30)
@@ -55,6 +61,6 @@ Evolve on guesthouse, Gemma 26B, 6 generations: train stayed 1.00, instructions 
 ## Open items
 
 - Rate limits live in `lab/limits.mjs` (set below the free quota: Flash-Lite 12 RPM / 200K TPM, Gemma 20 RPM / 12K TPM).
-- Decide the Dec 6 go/no-go: reposition Petri (cost and injection audit, scoring tool for owners) or switch to Doorway (`ideas/recommendation.md`).
+- Go/no-go: lean go, retargeted at small (about 3B, in-browser size) models. Next: evolve run on Granite (one site per day fits the neuron budget), fix the 3 brittle regexes first.
 - If Petri continues: sturdier scoring (structured checks or locked rule sections), checks for every rule, harder tasks (multi-step, partner calls), stronger isolation for site code (container or Vercel Sandbox) before accepting sites from anyone.
 - Consider gemini-3.1-flash-lite as the cheap target instead of Gemma (own quota, reliable).

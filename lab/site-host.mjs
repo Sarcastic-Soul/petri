@@ -27,6 +27,10 @@ export function takeSecrets() {
     KEYS["generativelanguage.googleapis.com"] = process.env.GEMINI_API_KEY;
     delete process.env.GEMINI_API_KEY;
   }
+  if (process.env.CLOUDFLARE_API_TOKEN) {
+    KEYS["api.cloudflare.com"] = process.env.CLOUDFLARE_API_TOKEN;
+    delete process.env.CLOUDFLARE_API_TOKEN;
+  }
   return Object.keys(KEYS).length > 0;
 }
 
@@ -55,6 +59,7 @@ const MODEL_HOSTS = new Set([
   "generativelanguage.googleapis.com",
   "openrouter.ai",
   "api.groq.com",
+  "api.cloudflare.com",
 ]);
 
 /**
@@ -128,6 +133,14 @@ export function installFetch({
       const json = JSON.parse(body);
       model = json.model;
       if (json.stream) json.stream_options = { include_usage: true };
+      // Workers AI only accepts string message content.
+      if (url.hostname === "api.cloudflare.com") {
+        for (const m of json.messages || []) {
+          if (Array.isArray(m.content))
+            m.content = m.content.map((p) => p.text ?? "").join("");
+          else if (m.content == null) m.content = "";
+        }
+      }
       body = JSON.stringify(json);
     }
     for (let attempt = 0; ; attempt++) {

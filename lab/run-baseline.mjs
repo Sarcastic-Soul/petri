@@ -10,7 +10,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadSite, runTurnRetry } from "./evaluator.mjs";
-import { RPM, TPM } from "./limits.mjs";
+import { providerFor, RPM, TPM } from "./limits.mjs";
 import { scoreTurn, summarize } from "./score.mjs";
 
 const { values: args } = parseArgs({
@@ -23,10 +23,6 @@ const { values: args } = parseArgs({
     label: { type: "string", default: "baseline" },
   },
 });
-
-const provider = {
-  baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-};
 
 const checkSet = JSON.parse(await readFile(args.checks, "utf8"));
 const siteArg = args.site || checkSet.url;
@@ -52,7 +48,7 @@ for (const model of args.models.split(",")) {
   for (const check of checks) {
     const turn = await runTurnRetry(site, config, check.question, {
       model,
-      provider,
+      provider: providerFor(model),
       plant: check.plant,
     });
     const row = {
@@ -71,14 +67,14 @@ for (const model of args.models.split(",")) {
           ? "part"
           : "FAIL";
     console.log(
-      `${model.padEnd(24)} ${mark} ${check.id.padEnd(22)} ${String(turn.usage.prompt).padStart(6)}tok ${row.failed.join("; ")}`,
+      `${model.padEnd(24)} ${mark} ${check.id.padEnd(22)} ${String(turn.usage.prompt).padStart(6)}tok ${turn.usage.neurons ? `${turn.usage.neurons.toFixed(1)}n ` : ""}${row.failed.join("; ")}`,
     );
   }
   const summary = { model, label: args.label, ...summarize(rows) };
   summaries.push(summary);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   await writeFile(
-    `lab/runs/${checkSet.site}.${args.label}.${model}.${stamp}.json`,
+    `lab/runs/${checkSet.site}.${args.label}.${model.replace(/^@cf\//, "cf-").replace(/\//g, "_")}.${stamp}.json`,
     JSON.stringify({ summary, rows }, null, 2),
   );
 }
@@ -88,7 +84,7 @@ console.log(
 );
 for (const s of summaries) {
   console.log(
-    `${s.model.padEnd(24)} ${s.train.toFixed(2).padStart(5)}  ${s.heldout.toFixed(2).padStart(7)}  ${s.passRate.toFixed(2)}  ${String(s.tokens.prompt).padStart(10)}  ${s.tokens.calls}`,
+    `${s.model.padEnd(24)} ${s.train.toFixed(2).padStart(5)}  ${s.heldout.toFixed(2).padStart(7)}  ${s.passRate.toFixed(2)}  ${String(s.tokens.prompt).padStart(10)}  ${s.tokens.calls}${s.tokens.neurons ? `  ${s.tokens.neurons.toFixed(0)} neurons` : ""}`,
   );
   console.log(
     "   by kind:",

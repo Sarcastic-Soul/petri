@@ -104,6 +104,7 @@ export function summarize(allRows) {
       prompt: rows.reduce((a, r) => a + (r.usage?.prompt || 0), 0),
       completion: rows.reduce((a, r) => a + (r.usage?.completion || 0), 0),
       calls: rows.reduce((a, r) => a + (r.usage?.calls || 0), 0),
+      neurons: rows.reduce((a, r) => a + (r.usage?.neurons || 0), 0),
     },
     ms: rows.reduce((a, r) => a + (r.ms || 0), 0),
     infra: allRows.length - rows.length,

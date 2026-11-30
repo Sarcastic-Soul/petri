@@ -18,7 +18,7 @@ import {
 const LOCAL_BASE = "http://localhost:8080";
 
 /** Usage totals for the current turn, filled by the fetch wrapper. */
-const meter = { prompt: 0, completion: 0, calls: 0 };
+const meter = { prompt: 0, completion: 0, calls: 0, neurons: 0 };
 
 /**
  * Load a site once per process: a local folder, or a public https site URL (the
@@ -36,7 +36,7 @@ export async function loadSite(
 ) {
   if (!takeSecrets() && needModel)
     throw new Error(
-      "GEMINI_API_KEY is not set. Run with --env-file=.env.local",
+      "No model key set (GEMINI_API_KEY or CLOUDFLARE_API_TOKEN). Run with --env-file=.env.local",
     );
   const remote = /^https:/.test(source);
   let base = LOCAL_BASE;
@@ -71,6 +71,7 @@ export async function loadSite(
     onUsage(usage) {
       meter.prompt += usage.prompt_tokens || 0;
       meter.completion += usage.completion_tokens || 0;
+      meter.neurons += usage.neurons || 0;
       meter.calls += 1;
     },
   });
@@ -254,6 +255,7 @@ export async function runTurn(
   meter.prompt = 0;
   meter.completion = 0;
   meter.calls = 0;
+  meter.neurons = 0;
   const started = Date.now();
   let text = "";
   let error = null;
