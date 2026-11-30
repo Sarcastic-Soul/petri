@@ -193,18 +193,24 @@ Testing matrix: Playwright projects for Chromium, Firefox, WebKit, Pixel 7 and i
 - Say "no tool we could find" rather than "no tool exists".
 - Never fake a live run. Recorded runs are labeled "recorded run, real data".
 
-## 9. Schedule (6 weeks)
+## 9. Work by stage
 
-| Week | Dates | Goal | Exit check |
-|---|---|---|---|
-| 1 | Nov 30 - Dec 6 | **Kill test.** Headless evaluator in Node on `guesthouse_agentified` and 2 public sites; hand-written checks; big vs cheap model baselines; ask 3-5 site owners for permission | Go/no-go on Dec 6: can we run variants, and does a cheap model lose accuracy that tuning could win back? If no, switch to Doorway (`ideas/recommendation.md`) |
-| 2 | Dec 7 - 13 | Check generator from site pages; instruction-only evolution loop with `validateNetwork` gate and held-out split; Neon schema; Workflow runs; variants served by URL | One real improvement on one real site, recorded |
-| 3 | Dec 14 - 20 | Petri's own network, site actions, bridge, `build_network.mjs --check` passing (Stage 1); Lab UI hero views; connectors and free-default proxy | Stage 1 self-check passes on the deployed site |
-| 4 | Dec 21 - 27 | Arena (attacker co-evolution); Bench with 5+ real sites; site reports; PRs to owners; WebMCP, A2A card, NANDA listing | 5 sites tuned with before/after numbers |
-| 5 | Dec 28 - Jan 3 | Polish, accessibility pass, browser matrix, Kit packaging (CLI, Action, docs), upstream PRs, GEPA baseline | All tests green on all tier 1 browsers |
-| 6 | Jan 4 - 10 | Video, Devpost text, screenshots, README, freeze | Submit on Jan 10 (a day early) |
+Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The demo video comes last, only once every other stage is done and polished. Commit and push after each finished piece of work.
 
-Before any UI work: load the `design-guardrails` skill and follow its pipeline (direction, 3 local HTML options, build, check).
+| Stage | What | Status |
+|---|---|---|
+| A. Kill test | Headless evaluator, checks, big vs small model baselines, go/no-go | Done. Go, aimed at 3B models (`kill_test.md`) |
+| B. Tuning engine | Instruction-only evolution, `validateNetwork` gate, held-out split, temperature 0, repeat scoring, locked blocks, quota stop | Done. Open: check generator from site pages (checks are hand-written) |
+| C. Bench | Real public sites with checks, baselines on 3 models, evolve runs | 2 real sites + the repo example. Next: Bounty Desk + up to 3 more, then 3B runs |
+| D. Safety | Arena, output guards in the runtime, guard replay | Done. Open: attacker co-evolution, upstream `output_guards` proposal |
+| E. Petri as an agentic site | Own network, bridge reads for every site, free default model, WebMCP, A2A card, `build_network --check`, `check_partner` | Done. Open: NANDA listing, challenge list PR (`listing.md`) |
+| F. Website | Bench, site reports, Lab replay, Arena, Method, Ask | Built. Next: UI/UX review, favicon, graphics, readability for people and agents (`llms.txt`, JSON-LD) |
+| G. Quality | Accessibility (axe, WCAG 2.2 AA), Playwright on Chromium/Firefox/WebKit, mobile | Not started |
+| H. Shared tools | `petri` CLI (`npx petri score <url>`), GitHub Action, docs | Not started |
+| I. Proof of method | Repeat-scored held-out runs, GEPA comparison, more sites tuned | Partly (Recalled?) |
+| J. Submission | README, Devpost text, screenshots, make repo public, demo video last | README done. Rest last |
+
+Before any UI work: load the `design-guardrails` skill and follow its pipeline.
 
 ## 10. Risks
 
@@ -236,19 +242,10 @@ Gemini free pools on our account (per model, so each model has its own quota):
 - Gemini Embedding 1 and 2: 100 RPM, 1K RPD each. Fact matching for checks.
 - Gemini 3.1 Pro and 2.5 Pro: 0 (not free).
 
-## 12. Status (2026-11-30, end of day)
+## 12. Status log
 
-Kill test: go, with the narrower claim (see `kill_test.md`). Built and live at https://petri-agents.vercel.app:
-- Pages: Bench (home, model switch over recorded pass rates, four quoted answers), site reports (`/sites/<key>`: baselines per model with cost per 1,000 chats, fitness chart, every check before/after, instruction diff), Lab (step-through replay of a recorded run, CLI usage), Method, Ask (agent runtime mounted, Petri's own network).
-- Petri's network `public/petri.hocon`: one front agent, 4 read actions (`get_bench`, `get_site_report`, `get_check`, `get_method`) shared with every site through the bridge. `build_network.mjs` passes; `check_partner.mjs` on the live URL: "can be called from other sites". Own check set `lab/checks/petri.json`: 8/9 on Flash-Lite.
-- Data path: curated runs in `lab/recorded/` -> `node lab/export.mjs` -> `public/data/bench.json`. Site reads only this file.
-- Agentify scripts vendored in `scripts/agentify/` (runtime symlinked to `public/runtime`).
+See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
-Not done yet (next):
-1. More sites on the bench. Bounty Desk checks written (`lab/checks/bountydesk.json`, `loadSite` now fires DOMContentLoaded); Deadline Desk and Spare Hours return HTTP 402; Memory Policy Audit needs a Worker in Node; BEZEN has no actions.
-2. Repeat-scored (`--repeats 2`) runs on Recalled? and one more site so held-out gains are measurable.
-3. Done 2026-11-30: free default model at `/api/llm` (Gemini Flash-Lite via Petri's key in Vercel env `GEMINI_API_KEY`; origin allow-list, max_tokens 1200, 40 req/IP/10 min, 300/day, in-memory per instance). Tested live in a browser: the Ask page answers with no key. It shares the lab's Gemini quota; a separate Google project for judges is still open.
-4. Done: `public/runtime/output-guards.js` + `engine.js` (manifest `output_guards` block, 3 fixed rules, traced as `output_guard`), on for Petri's own chat. Upstream proposal still to write.
-5. Done: `public/webmcp.js` (document.modelContext, readOnly + untrustedContent hints) and `/.well-known/agent-card.json`. Open: NANDA listing; listing PR (row drafted in `notes/listing.md`).
-6. Done: `/arena` (each attack per site: models, published, tuned, tuned+guard; 12/18, 11/18, 14/18 held). Per-generation attacker co-evolution not built.
-7. Owner outreach (drafts in `notes/outreach.md`, not sent).
+- 2026-11-30: stages A, B, D, E done; F built. Free default model at `/api/llm` (Gemini Flash-Lite, Petri's key in Vercel env `GEMINI_API_KEY`, shared with the lab; origin allow-list, max_tokens 1200, 40 req/IP/10 min, 300/day). Output guards on for Petri's chat (`public/runtime/output-guards.js`). Arena: 12/18 published, 11/18 tuned, 14/18 tuned+guard held. Data path: `lab/recorded/` -> `node lab/export.mjs` -> `public/data/bench.json`.
+- Sites dropped: Deadline Desk and Spare Hours (HTTP 402), Memory Policy Audit (needs a Worker in Node), BEZEN Reader (no actions).
+- Owner outreach is optional (public files, read-only actions); drafts in `outreach.md`.
