@@ -53,7 +53,7 @@ function privateAddress(ip) {
  *
  * :return: {bytes, contentType} or null on 404.
  */
-export async function guardedGet(url) {
+export async function guardedGet(url, hops = 0) {
   const u = new URL(url);
   if (u.protocol !== "https:") throw new Error(`only https is allowed: ${url}`);
   for (const { address } of await lookup(u.hostname, { all: true })) {
@@ -66,8 +66,15 @@ export async function guardedGet(url) {
     headers: { "User-Agent": "petri-mirror/0.1" },
   });
   if (resp.status === 404) return null;
-  if (resp.status >= 300 && resp.status < 400)
-    throw new Error(`redirect refused for ${url}`);
+  if (resp.status >= 300 && resp.status < 400) {
+    // Follow up to 3 redirects that stay on the same origin (for example
+    // /index.html -> /); refuse any that leave it.
+    const to = resp.headers.get("location");
+    const next = to ? new URL(to, u) : null;
+    if (!next || next.origin !== u.origin || hops >= 3)
+      throw new Error(`redirect refused for ${url}`);
+    return guardedGet(next.href, hops + 1);
+  }
   if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
   const bytes = Buffer.from(await resp.arrayBuffer());
   if (bytes.length > MAX_BYTES)
