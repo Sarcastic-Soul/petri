@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import Link from "next/link";
+import Script from "next/script";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -41,6 +42,9 @@ function Nav() {
         </Link>
         <Link href="/lab" className="no-underline hover:underline">
           Lab
+        </Link>
+        <Link href="/arena" className="no-underline hover:underline">
+          Arena
         </Link>
         <Link href="/method" className="no-underline hover:underline">
           Method
@@ -122,6 +126,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <Script src="/webmcp.js" type="module" strategy="afterInteractive" />
       </body>
     </html>
   );

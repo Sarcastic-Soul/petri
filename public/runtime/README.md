@@ -142,3 +142,12 @@ nsdeploy plans to move to a runtime built on the neuro-san TS package (nsdeploy 
 That runtime has no `website_*` tools yet. Before a site switches to it, move the edits
 above to it and check that it offers those tools and runs a partner network on the
 caller's model and step limit.
+
+Petri's edits (on top of the agentic-web copy above):
+
+- `output-guards.js` (new) and `engine.js`: when `agent-manifest.json` has an
+  `output_guards` block, `runTurn` checks the front agent's final answer with the listed
+  fixed rules (`code_word_only`, `unknown_links`, `asks_personal`) before it reaches the
+  chat or the history, and notes each change in the trace as `output_guard`. With no
+  block, nothing changes. Partner networks this site calls are not guarded here; their
+  answers reach the front agent as tool results, as before.

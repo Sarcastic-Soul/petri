@@ -1,4 +1,4 @@
-// Changed by agentic-web. See README.md in this folder for what changed.
+// Changed by agentic-web, and by Petri (output guards). See README.md in this folder for what changed.
 // engine.js — top-level orchestration: load a published network from an origin,
 // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
 // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
@@ -19,6 +19,7 @@ import { TurnControl } from "./turn-control.js";
 import { ActionRegistry, actionBindings, cloneData } from "./actions.js";
 import { loadActionModule, registerRemoteActions } from "./action-transport.js";
 import { randomUuid } from "./web-crypto.js";
+import { guardText, guardsFromManifest } from "./output-guards.js";
 
 function normOrigin(url) {
   try { return new URL(url).origin; } catch { return String(url || ""); }
@@ -558,6 +559,16 @@ export class Engine {
       const result = await runAgent(ctx, this.top.network.findFrontMan(), message, runSpan, ctx_chain(ctx, this.top));
       _turnControl?.close();
       result.turnId = runSpan;
+      // Petri: the site's opt-in output guards (manifest "output_guards") check the
+      // final answer before the visitor or the history sees it.
+      const guards = guardsFromManifest(this.top.manifest, this.top.base);
+      if (guards && typeof result.text === "string") {
+        const g = guardText(result.text, guards);
+        if (g.hits.length) {
+          this.trace.note("output_guard", { rules: [...new Set(g.hits)], before: result.text.slice(0, 200) });
+          result.text = g.text;
+        }
+      }
       this.rememberActionPresentation(result);
       // Persist this turn so the next turn has conversation context.
       this.history.push({ role: "user", content: message });

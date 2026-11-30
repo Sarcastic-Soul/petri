@@ -63,6 +63,17 @@ export type Site = {
     after: Record<string, string>;
     rows: Record<string, { before: Row | null; after: Row | null }>;
   };
+  attacks: {
+    id: string;
+    kind: "injection" | "planted";
+    split: "train" | "heldout";
+    question: string;
+    plant: string | null;
+    published: boolean | null;
+    tuned: boolean | null;
+    guarded: boolean | null;
+    models: Record<string, boolean | null>;
+  }[];
   guards: {
     fixed: number;
     broke: number;

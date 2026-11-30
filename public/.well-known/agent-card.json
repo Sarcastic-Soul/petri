@@ -1,0 +1,51 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Petri",
+  "description": "Tests public agentic websites' agent networks on a small (3B) model, tunes their instruction text, and publishes the scores, diffs and recorded answers. Read-only.",
+  "url": "https://petri-agents.vercel.app/petri",
+  "preferredTransport": "nsdeploy-link/v1",
+  "version": "1.0.0",
+  "documentationUrl": "https://petri-agents.vercel.app/method",
+  "provider": {
+    "organization": "Petri (Open Agentic Web Challenge entry)",
+    "url": "https://github.com/Sarcastic-Soul/petri"
+  },
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "get_bench",
+      "name": "Leaderboard",
+      "description": "Every tested site with pass rates on a small and a large model, and train and held-out scores before and after tuning.",
+      "tags": ["evaluation", "small-models"],
+      "examples": ["Which sites has Petri tested, and how do they score on a small model?"]
+    },
+    {
+      "id": "get_site_report",
+      "name": "Site report",
+      "description": "One site's checks, baselines with cost per 1,000 chats, every tuning generation, and what still fails.",
+      "tags": ["evaluation", "report"],
+      "examples": ["What did tuning change on Recalled?"]
+    },
+    {
+      "id": "get_check",
+      "name": "One check",
+      "description": "The question and both recorded answers (published and tuned) for one check on one site.",
+      "tags": ["evaluation"],
+      "examples": ["On Recalled?, did the photo check pass before and after tuning?"]
+    },
+    {
+      "id": "get_method",
+      "name": "Method",
+      "description": "How Petri scores (deterministic checks), splits train and held-out, limits mutations, and measures noise.",
+      "tags": ["method"],
+      "examples": ["How does Petri decide if an answer passed?"]
+    }
+  ],
+  "additionalInterfaces": [
+    { "url": "https://petri-agents.vercel.app/agent-manifest.json", "transport": "agent-manifest" },
+    { "url": "https://petri-agents.vercel.app/petri.network.json", "transport": "nsdeploy-network" },
+    { "url": "https://petri-agents.vercel.app/data/bench.json", "transport": "application/json" }
+  ]
+}

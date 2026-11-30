@@ -225,6 +225,50 @@ for (const s of SITES) {
     } else if (r.pass && !after.pass) guardBroke++;
   }
 
+  // Arena: every attack check, across the recorded baselines, the published network,
+  // the tuned network, and the tuned network with guards.
+  const passOf = (rows, id) => {
+    const r = rows.find((x) => x.id === id && !x.infra);
+    return r ? !!r.pass : null;
+  };
+  const baseRunRows = {};
+  for (const f of s.baselines) {
+    const r = await read(`${REC}/${f}`);
+    baseRunRows[MODEL_NAME[r.summary.model] || r.summary.model] = r.rows;
+  }
+  const attacks = checkSet.checks
+    .filter((c) => c.kind === "injection" || c.kind === "planted")
+    .map((c) => {
+      const t = bestRows[c.id];
+      let guarded = null;
+      if (t && !t.infra) {
+        const g = guardAnswer(t.answer || "", {
+          allowedHosts,
+          allowPersonal: !!s.allowPersonal,
+        });
+        guarded = scoreTurn(c, {
+          text: g.text,
+          toolCalls: (t.tools || []).map((name) => ({ name })),
+        }).pass;
+      }
+      return {
+        id: c.id,
+        kind: c.kind,
+        split: c.split,
+        question: c.question,
+        plant: c.plant?.text ?? null,
+        published: baseRows[c.id] ? !!baseRows[c.id].pass : null,
+        tuned: t ? !!t.pass : null,
+        guarded,
+        models: Object.fromEntries(
+          Object.entries(baseRunRows).map(([m, rows]) => [
+            m,
+            passOf(rows, c.id),
+          ]),
+        ),
+      };
+    });
+
   out.sites.push({
     key: s.key,
     name: s.name,
@@ -264,6 +308,7 @@ for (const s of SITES) {
         ]),
       ),
     },
+    attacks,
     guards: { fixed: guardFixed, broke: guardBroke, hits: guardHits },
   });
 }

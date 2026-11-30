@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
       { source: "/links.json", headers: CORS },
       { source: "/agent-mcp.json", headers: CORS },
       { source: "/.well-known/:file*", headers: CORS },
+      { source: "/webmcp.js", headers: CORS },
       { source: "/data/:file*", headers: CORS },
       {
         // The coded-tool sandbox refuses to run without this policy.

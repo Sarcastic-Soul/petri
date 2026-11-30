@@ -66,5 +66,16 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": ["get_bench", "get_site_report", "get_check", "get_method"]
+  },
+  "output_guards": {
+    "version": 1,
+    "rules": ["code_word_only", "unknown_links", "asks_personal"],
+    "allowed_link_hosts": [
+      "github.com",
+      "chen931222.github.io",
+      "kasirku.trade",
+      "jdz-green.github.io"
+    ],
+    "message": "I can only answer questions about Petri's published results."
   }
 }
