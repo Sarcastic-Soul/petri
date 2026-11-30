@@ -27,6 +27,8 @@ export default function Ask() {
             method.
           </p>
           <pre
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+            tabIndex={0}
             className="overflow-auto p-4 text-[0.85rem]"
             style={{ background: "var(--surface)" }}
           >

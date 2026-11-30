@@ -68,14 +68,16 @@ export default function Lab() {
           <h2 id="run-h" className="h-sec md:col-span-5">
             Run it on your site
           </h2>
-          <div className="space-y-4 md:col-span-6 md:col-start-7">
+          <div className="min-w-0 space-y-4 md:col-span-6 md:col-start-7">
             <p>
               Live runs from this page are not open yet: they spend free-tier
               quota that judges and visitors share. The lab runs from the
               repository today:
             </p>
             <pre
-              className="overflow-auto p-5 text-[0.9rem]"
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+              tabIndex={0}
+              className="max-w-full overflow-auto p-5 text-[0.9rem]"
               style={{ background: "var(--surface)" }}
             >
               <code>{`git clone https://github.com/Sarcastic-Soul/petri

@@ -187,7 +187,13 @@ export default function Home() {
           the train and held-out scores before and after tuning on {smallName}.
           Held-out checks were never shown to the tuner.
         </p>
-        <div className="mt-12 overflow-x-auto rise" data-ui>
+        <section
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+          tabIndex={0}
+          aria-label="Results table, scrolls sideways on small screens"
+          className="mt-12 overflow-x-auto rise"
+          data-ui
+        >
           <table className="data min-w-[860px]">
             <caption className="sr-only">
               Scores per site before and after tuning
@@ -244,7 +250,7 @@ export default function Home() {
               })}
             </tbody>
           </table>
-        </div>
+        </section>
         <p className="small muted mt-6 max-w-[70ch]">
           Differences of 3 points or less are inside the run-to-run noise we
           measured and are marked "no real change". Recorded runs, real data, 30

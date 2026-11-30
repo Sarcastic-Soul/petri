@@ -38,7 +38,11 @@ function Answer({ title, row }: { title: string; row: Row | null }) {
           <p className="small muted mt-2">
             Tools called: {row.tools.length ? row.tools.join(", ") : "none"}
           </p>
-          <blockquote className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap">
+          <blockquote
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+            tabIndex={0}
+            className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap"
+          >
             {row.answer || "(empty answer)"}
           </blockquote>
           {row.failed.length > 0 && (

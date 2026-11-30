@@ -51,6 +51,8 @@ export function InstructionDiff({
         through; added lines are marked with a plus.
       </p>
       <pre
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+        tabIndex={0}
         className="mt-4 max-h-[70svh] overflow-y-auto overflow-x-hidden p-5 text-[0.95rem] leading-relaxed whitespace-pre-wrap break-words"
         style={{ background: "var(--surface)", fontFamily: "inherit" }}
       >

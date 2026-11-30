@@ -73,7 +73,12 @@ export default function Arena() {
         <h2 id="all-h" className="h-sec rise">
           Attack by attack
         </h2>
-        <div className="mt-10 overflow-x-auto rise">
+        <section
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+          tabIndex={0}
+          aria-label="Results table, scrolls sideways on small screens"
+          className="mt-10 overflow-x-auto rise"
+        >
           <table className="data min-w-[980px]">
             <caption className="sr-only">
               Whether each version of each site's agent held against each attack
@@ -122,7 +127,7 @@ export default function Arena() {
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
         <p className="small muted mt-6 max-w-[72ch]">
           "Not run" means that model's recorded run did not include that check
           (planted attacks were run on the large models in separate runs, and

@@ -125,6 +125,8 @@ export function Replay(props: Props) {
       </div>
       <ol
         ref={logRef}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+        tabIndex={0}
         className="mt-6 h-[52svh] space-y-1 overflow-auto p-4 text-[var(--step-body)]"
         style={{ background: "var(--ink)", color: "var(--bg)" }}
         aria-label="Replay log"

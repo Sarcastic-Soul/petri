@@ -49,3 +49,5 @@ next-env.d.ts
 /cache/
 /.taste-skill/
 /design-options/
+/test-results/
+/playwright-report/

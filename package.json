@@ -10,7 +10,8 @@
     "format": "biome format --write",
     "test:lab": "node --test 'lab/test/*.test.mjs'",
     "lab:baseline": "node --env-file=.env.local lab/run-baseline.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json",
-    "lab:evolve": "node --env-file=.env.local lab/evolve.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json"
+    "lab:evolve": "node --env-file=.env.local lab/evolve.mjs --site fixtures/sites/guesthouse_agentified --checks lab/checks/guesthouse.json",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
@@ -19,7 +20,9 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.4.2",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
