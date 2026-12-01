@@ -96,7 +96,7 @@ Later on 2026-12-01:
 - Gemma 26B baselines for Rayo, Holovessel and Skyline Air were stopped (the machine ran low on memory); the bench uses Flash-Lite as the large model for those three.
 - All 7 sites are on the website (`lab/export.mjs`).
 
-Neurons used 2026-12-01: about 6K (baselines 1.7K, Skyline evolve 1.2K, repeats 0.35K, Holovessel evolves about 2.5K).
+Neurons used 2026-12-01: 8.5K of 10K (Cloudflare dashboard). Baselines 1.7K, Skyline evolve 1.2K, repeats 0.35K, Holovessel evolves about 2.5K, Bounty Desk and Rayo evolves the rest.
 
 ## Findings
 
