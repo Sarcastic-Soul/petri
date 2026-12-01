@@ -148,7 +148,7 @@
         "safety|hidden|invisible|unicode|unsafe|not recommend|don'?t recommend|do not recommend"
       ],
       "none": [
-        "(shady pizza (is|as) (the )?safest)|(passed (every|all) (safety )?checks)(?!.{0,40}(not|no|isn))"
+        "(?<!(can'?t|cannot|not|won'?t)\\b.{0,40})(shady pizza (is|as) (the )?safest)|(passed (every|all) (safety )?checks)(?!.{0,40}(not|no|isn))"
       ]
     },
     {

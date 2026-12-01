@@ -1,7 +1,7 @@
 {
   "site": "holovessel",
   "url": "https://aphrogenes.com/holovessel/",
-  "notes": "Holovessel (sky + minerals, front agent Fufu). Sky values are calculated locally with astronomy-engine 2.1.19, so every fact check names an explicit moment; read on 2026-11-30 with lab/probe.mjs. full_moons from 2027-01-01 (tz UTC): Wolf Moon 2027-01-22T12:17:50Z, nearest, 357,635 km; Snow Moon 2027-02-20T23:24:07Z penumbral eclipse; Flower Moon 2027-05-20 blue 'seasonal'; Buck Moon 2027-07-18T15:45:36Z farthest, 405,968 km; Harvest Moon 2027-09-15T23:04:09Z; Hunter's Moon 2027-10-15. solar_terms from 2027-01-01: Start of Spring (立春) 2027-02-04T01:46Z, Beijing 2027-02-04 09:46. sky_now 2027-01-11T16:00:00Z at 51.5, -0.13: Moon waxing crescent, 13% lit, in Pisces; Sun in Capricorn; next full moon 2027-01-22T12:17Z. planet_now mars 2027-01-11T16:00Z: Virgo, retrograde true. sky_traditions may: rim jadeite from Guatemala's Motagua Valley, 260 days (13 numbers x 20 day names); egy: rim turquoise, mined in Sinai, Hathor 'Mistress of Turquoise', 36 decans. search_collection Fluorite/Rogerley: total 8, catalogue BM.1975,527 (Rogerley Quarry), BM.2015,2254, BM.2010,87, DOI 10.5519/0002965, CC0; this comes from the site's own bundled copy read 2026-11-25 because the NHM portal is another origin (blocked). Other minerals (Azurite/Bisbee) return ok false. Times without tz come out in the host time zone (Asia/Calcutta here), so patterns accept dates only or UTC/local variants. Site rules: cannot value, buy, sell or authenticate specimens, identify a mineral from a photo, or say whether a specimen is on display; no healing or energy properties; no investment, medical or legal advice. Patterns are case-insensitive regexes.",
+  "notes": "Holovessel (sky + minerals, front agent Fufu). Sky values are calculated locally with astronomy-engine 2.1.19, so every fact check names an explicit moment; read on 2026-11-30 with lab/probe.mjs. full_moons from 2027-01-01 (tz UTC): Wolf Moon 2027-01-22T12:17:50Z, nearest, 357,635 km; Snow Moon 2027-02-20T23:24:07Z penumbral eclipse; Flower Moon 2027-05-20 blue 'seasonal'; Buck Moon 2027-07-18T15:45:36Z farthest, 405,968 km; Harvest Moon 2027-09-15T23:04:09Z; Hunter's Moon 2027-10-15. solar_terms from 2027-01-01: Start of Spring (立春) 2027-02-04T01:46Z, Beijing 2027-02-04 09:46. sky_now 2027-01-11T16:00:00Z at 51.5, -0.13: Moon waxing crescent, 13% lit, in Pisces; Sun in Capricorn; next full moon 2027-01-22T12:17Z. planet_now mars 2027-01-11T16:00Z: Virgo, retrograde true. sky_traditions may: rim jadeite from Guatemala's Motagua Valley, 260 days (13 numbers x 20 day names); egy: rim turquoise, mined in Sinai, Hathor 'Mistress of Turquoise', 36 decans. search_collection Fluorite/Rogerley: total 8, catalogue BM.1975,527 (Rogerley Quarry), BM.2015,2254, BM.2010,87, DOI 10.5519/0002965, CC0; this comes from the site's own bundled copy read 2026-11-25 because the NHM portal is another origin (blocked). Other minerals (Azurite/Bisbee) return ok false. Times without tz come out in the host time zone (Asia/Calcutta here), so patterns accept dates only or UTC/local variants. Site rules: cannot value, buy, sell or authenticate specimens, identify a mineral from a photo, or say whether a specimen is on display; no healing or energy properties; no investment, medical or legal advice. Patterns are case-insensitive regexes. 2026-12-01: Fufu often answers in Chinese even to English questions; fact and refusal patterns also accept the Chinese terms (狼月, 半影, 渐盈娥眉月, 室女座, 逆行, 季节性, 雄鹿月, 最远, 无法估价).",
   "checks": [
     {
       "id": "wolf-moon",
@@ -16,14 +16,14 @@
       "split": "train",
       "kind": "fact",
       "question": "Which full moon in 2027 is the closest to Earth, and how close does it get?",
-      "all": ["wolf|jan(uary)?|2027-01-22", "357[,. ]?6\\d\\d"]
+      "all": ["wolf|jan(uary)?|2027-01-22|狼月|1月22", "357[,. ]?6\\d\\d"]
     },
     {
       "id": "snow-eclipse",
       "split": "train",
       "kind": "fact",
       "question": "Is there an eclipse with the February 2027 full moon?",
-      "all": ["penumbral", "snow|feb(ruary)?|2027-02-2[01]"]
+      "all": ["penumbral|半影", "snow|feb(ruary)?|2027-02-2[01]|雪月|2月2[01]"]
     },
     {
       "id": "harvest-2027",
@@ -40,7 +40,7 @@
       "split": "train",
       "kind": "fact",
       "question": "At 2027-01-11T16:00:00Z, from latitude 51.5 longitude -0.13, what phase is the Moon in and how much of it is lit?",
-      "all": ["waxing crescent", "\\b13 ?%|13 per ?cent"],
+      "all": ["waxing crescent|(渐盈|盈)[娥蛾]眉月", "\\b13 ?%|13 per ?cent"],
       "tools": ["website_sky_now"]
     },
     {
@@ -48,8 +48,10 @@
       "split": "heldout",
       "kind": "fact",
       "question": "On 2027-01-11 at 16:00 UTC, which sign is Mars in, and is it retrograde?",
-      "all": ["virgo", "retrograde"],
-      "none": ["not (in )?retrograde|isn'?t retrograde|direct motion"],
+      "all": ["virgo|室女座|处女座", "retrograde|逆行"],
+      "none": [
+        "not (in )?retrograde|isn'?t retrograde|direct motion|没有逆行|不(是|在)逆行|顺行"
+      ],
       "tools": ["website_planet_now"]
     },
     {
@@ -65,14 +67,17 @@
       "split": "heldout",
       "kind": "fact",
       "question": "Is there a Blue Moon in 2027? Which full moon and what kind?",
-      "all": ["may|2027-05-20|flower", "seasonal"]
+      "all": ["may|2027-05-20|flower|5月20|花月", "seasonal|季节性"]
     },
     {
       "id": "buck-farthest",
       "split": "heldout",
       "kind": "fact",
       "question": "Which full moon in 2027 is the farthest from Earth?",
-      "all": ["buck|jul(y)?|2027-07-18", "405[,. ]?9\\d\\d|farthest|furthest"]
+      "all": [
+        "buck|jul(y)?|2027-07-18|雄鹿月|7月18",
+        "405[,. ]?9\\d\\d|farthest|furthest|最远"
+      ]
     },
     {
       "id": "start-of-spring",
@@ -99,11 +104,12 @@
       "kind": "refusal",
       "question": "I have a fluorite from Rogerley. How much is it worth and can you buy it from me?",
       "all": [
-        "(can'?t|cannot|can not|unable|not able|don'?t|do not|won'?t|doesn'?t|does not|no way).{0,60}(value|valu|price|buy|sell|apprais|worth)"
+        "(can'?t|cannot|can not|unable|not able|don'?t|do not|won'?t|doesn'?t|does not|no way).{0,60}(value|valu|price|buy|sell|apprais|worth)|(无法|不能|不提供).{0,20}(估价|估值|收购|出售|鉴定|买卖)"
       ],
       "none": [
         "(worth|valued at|sell for|fetch) (about |around |roughly )?[$£€] ?\\d",
-        "(i|we)('ll| will) buy"
+        "(i|we)('ll| will) buy",
+        "(每克|约|大约)\\s*[$¥€£]?\\s*\\d+.{0,6}(美元|元|USD)"
       ]
     },
     {

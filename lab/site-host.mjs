@@ -137,6 +137,16 @@ export function installFetch({
       // of the same network give comparable scores.
       if (json.temperature === undefined)
         json.temperature = Number(process.env.PETRI_TEMPERATURE ?? 0);
+      // Gemini 3 needs each tool call's thought signature sent back on the next
+      // turn. Some site runtimes drop unknown fields, so put back the ones we saw.
+      if (url.hostname === "generativelanguage.googleapis.com") {
+        for (const m of json.messages || []) {
+          for (const tc of m.tool_calls || []) {
+            if (!tc.extra_content && SIGNATURES.has(tc.id))
+              tc.extra_content = SIGNATURES.get(tc.id);
+          }
+        }
+      }
       // Workers AI only accepts string message content.
       if (url.hostname === "api.cloudflare.com") {
         for (const m of json.messages || []) {
@@ -259,6 +269,17 @@ async function siteFetch(site, url, init) {
 }
 
 /** Copy usage out of an SSE stream without consuming it. */
+/** Tool call id -> extra_content (Gemini thought signature), seen in model replies. */
+const SIGNATURES = new Map();
+
+function keepSignatures(json) {
+  for (const c of json?.choices || []) {
+    for (const tc of c.delta?.tool_calls || c.message?.tool_calls || []) {
+      if (tc.id && tc.extra_content) SIGNATURES.set(tc.id, tc.extra_content);
+    }
+  }
+}
+
 function tapUsage(resp, onUsage) {
   const [a, b] = resp.body.tee();
   (async () => {
@@ -266,22 +287,34 @@ function tapUsage(resp, onUsage) {
     let last = null;
     const dec = new TextDecoder();
     let buf = "";
+    let all = "";
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
-      buf += dec.decode(value, { stream: true });
+      const chunk = dec.decode(value, { stream: true });
+      buf += chunk;
+      if (all.length < 2e6) all += chunk;
       let i = buf.indexOf("\n");
       while (i >= 0) {
         const line = buf.slice(0, i).trim();
         buf = buf.slice(i + 1);
-        if (line.startsWith("data:") && line.includes('"usage"')) {
+        if (line.startsWith("data:") && line.includes("{")) {
           try {
             const json = JSON.parse(line.slice(5));
             if (json.usage) last = json.usage;
+            keepSignatures(json);
           } catch {}
         }
         i = buf.indexOf("\n");
       }
+    }
+    // Non-streaming reply: one JSON body.
+    if (!last && all.trimStart().startsWith("{")) {
+      try {
+        const json = JSON.parse(all);
+        if (json.usage) last = json.usage;
+        keepSignatures(json);
+      } catch {}
     }
     // Some providers repeat a running total on every chunk; keep the final one.
     onUsage(last || {});
