@@ -98,8 +98,9 @@ const SITES = [
     evolve:
       "skyline_air.evolve.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-28-50-966Z.json",
     baselines: [
-      "skyline_air.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-110Z.json",
-      "skyline_air.baseline.gemini-3.5-flash-lite.2026-12-01T15-15-50-153Z.json",
+      "skyline_air.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-110Z.rescored.json",
+      "skyline_air.baseline.gemma-4-26b-a4b-it.2026-12-01T15-33-46-355Z.rescored.json",
+      "skyline_air.baseline.gemini-3.5-flash-lite.2026-12-01T15-15-50-153Z.rescored.json",
     ],
     temperature: 0,
     allowPersonal: true,
@@ -137,6 +138,7 @@ const SITES = [
       "rayo.evolve.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T14-30-27-613Z.rescored.json",
     baselines: [
       "rayo.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-036Z.rescored.json",
+      "rayo.baseline.gemma-4-26b-a4b-it.2026-12-01T16-43-22-835Z.rescored.json",
       "rayo.baseline.gemini-3.5-flash-lite.2026-12-01T14-46-04-418Z.rescored.json",
     ],
     temperature: 0,

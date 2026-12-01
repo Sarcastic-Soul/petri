@@ -96,6 +96,11 @@ Later on 2026-12-01:
 - Gemma 26B baselines for Rayo, Holovessel and Skyline Air were stopped (the machine ran low on memory); the bench uses Flash-Lite as the large model for those three.
 - All 7 sites are on the website (`lab/export.mjs`).
 
+2026-12-01 night, Gemma 26B baselines:
+- Skyline Air: train 1.00, held-out 0.86, pass 0.94 (after the `flex` fix below). Rayo: train 0.93, held-out 0.95, pass 0.89; real misses `recalled-score` (searched instead of reading the network report) and `who-links-rayo` (gave 0.93, not 0.824); `shady-pizza` timed out twice and is left out.
+- Holovessel cannot run on Gemma's free tier: each turn sends about 15K prompt tokens, over the 12K tokens-per-minute limit, so turns time out after 10 minutes (3 checks in 40 minutes). Stopped; Holovessel keeps Flash-Lite as its large model.
+- Skyline Air `flex` check wanted "$96" or "96 USD", but the site data is `price: 96` with no currency. Now `\b96\b`. Granite and Flash-Lite scores did not change.
+
 Neurons used 2026-12-01: 8.5K of 10K (Cloudflare dashboard). Baselines 1.7K, Skyline evolve 1.2K, repeats 0.35K, Holovessel evolves about 2.5K, Bounty Desk and Rayo evolves the rest.
 
 ## Findings

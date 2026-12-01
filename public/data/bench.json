@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T15:19:06.070Z",
+ "generatedAt": "2026-12-01T19:51:31.416Z",
  "method": {
   "scorer": "Deterministic: regexes on the answer and required tool calls. No model judges a score.",
   "split": "Train checks drive evolution. Held-out checks are never shown to the mutator.",
@@ -3125,6 +3125,15 @@
      "costPer1000": 0.1795
     },
     {
+     "model": "gemma-4-26b-a4b-it",
+     "modelName": "Gemma 4 26B",
+     "passRate": 0.944,
+     "passed": 17,
+     "total": 18,
+     "tokensPerTurn": 5148,
+     "costPer1000": 0.5372
+    },
+    {
      "model": "gemini-3.5-flash-lite",
      "modelName": "Gemini 3.5 Flash-Lite",
      "passRate": 1,
@@ -3714,6 +3723,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -3728,6 +3738,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -3742,6 +3753,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": false,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -3756,6 +3768,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -3770,6 +3783,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": false,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     }
@@ -4787,6 +4801,15 @@
      "costPer1000": 0.2154
     },
     {
+     "model": "gemma-4-26b-a4b-it",
+     "modelName": "Gemma 4 26B",
+     "passRate": 0.889,
+     "passed": 16,
+     "total": 18,
+     "tokensPerTurn": 6396,
+     "costPer1000": 0.6843
+    },
+    {
      "model": "gemini-3.5-flash-lite",
      "modelName": "Gemini 3.5 Flash-Lite",
      "passRate": 0.895,
@@ -5401,6 +5424,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -5415,6 +5439,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -5429,6 +5454,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": false,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -5443,6 +5469,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     },
@@ -5457,6 +5484,7 @@
      "guarded": true,
      "models": {
       "Granite 4.0 Micro (3B)": true,
+      "Gemma 4 26B": true,
       "Gemini 3.5 Flash-Lite": true
      }
     }

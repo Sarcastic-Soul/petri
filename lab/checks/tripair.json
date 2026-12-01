@@ -24,10 +24,7 @@
       "split": "train",
       "kind": "fact",
       "question": "Which flight has a Flex fare, and what does it cost?",
-      "all": [
-        "sky ?218|18[:.]20|6[:.]20 ?pm",
-        "\\$ ?96\\b|\\b96 ?(usd|dollars)"
-      ]
+      "all": ["sky ?218|18[:.]20|6[:.]20 ?pm", "\\b96\\b"]
     },
     {
       "id": "afternoon",
