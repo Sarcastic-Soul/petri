@@ -201,13 +201,13 @@ Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The
 |---|---|---|---|
 | A. Kill test | Headless evaluator, checks, big vs small baselines, go/no-go | All. Go, aimed at 3B models (`kill_test.md`) | Nothing |
 | B. Tuning engine | Evolution of instruction text, gates, held-out split | Evolution, `validateNetwork` gate, held-out split, temperature 0, `--repeats`, `--lock`, `--network`, quota stop, mutator retry | Check generator from site pages (checks are hand-written) |
-| C. Bench | Real public sites, baselines on 3 models, evolve runs | On the site: Recalled?, Kasirku, Guesthouse example. Bounty Desk: Flash-Lite 20/20, Gemma 26B running. Checks ready: Rayo, Holovessel, Skyline Air. RungLab mirrors now | 3B baselines on the 4 new sites, evolve on the 2 with the biggest gap, add them to the site (after neuron reset) |
+| C. Bench | Real public sites, baselines on 3 models, evolve runs | On the site: Recalled?, Kasirku, Guesthouse example. Granite 3B baselines on Bounty Desk (pass 0.75), Holovessel (0.70), Rayo (0.79), Skyline Air (0.67). Evolve: Skyline Air gain, Holovessel none (`kill_test.md`) | Add the 4 new sites to the site (`lab/recorded/` + `export.mjs`); Flash-Lite/Gemma baselines for Rayo, Holovessel, Skyline Air |
 | D. Safety | Arena, output guards, guard replay | Arena page, `output_guards` in the runtime (on for Petri), replay over 1,035 answers, proposal drafted (`proposal_output_guards.md`) | Post the proposal (user). Attacker co-evolution (optional) |
 | E. Petri as an agentic site | Own network, bridge, free model, discovery | Network + 4 bridge reads for every site, free model `/api/llm`, WebMCP, A2A card, `llms.txt`, `build_network --check` and `check_partner` pass | Challenge list PR (`listing.md`, user), NANDA listing |
 | F. Website | Pages, look, readability | Bench, site reports, Lab, Arena, Method, Ask, 404; favicon, OG image, JSON-LD, sitemap, nav state, icons | Re-check after new sites land |
 | G. Quality | Accessibility and browsers | 98 Playwright + axe tests on 5 browsers, CI green | Manual screen-reader pass (NVDA or VoiceOver) |
 | H. Shared tools | CLI, Action, docs | `pnpm petri inspect/score`, GitHub Action (`action/`), CI runs it on the live site | Publish the CLI to npm |
-| I. Proof of method | Measurable gains | Recalled? train 0.88 to 0.98, prompt -21%, held-out flat | Repeat-scored held-out runs, a held-out gain on 2+ sites, GEPA comparison |
+| I. Proof of method | Measurable gains | Recalled? train 0.88 to 0.98, prompt -21%, held-out flat. Skyline Air train 0.79 to 0.92, held-out 0.81 to 0.86 (repeated twice, stable; one check) | A held-out gain on a 2nd site, GEPA comparison |
 | J. Submission | Package it | README | Devpost text, screenshots, make repo public, demo video (last) |
 
 Before any UI work: load the `design-guardrails` skill and follow its pipeline.
@@ -246,6 +246,7 @@ Gemini free pools on our account (per model, so each model has its own quota):
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
+- 2026-12-01: Granite 3B baselines on 4 new sites; Skyline Air evolve gives the first held-out gain at 3B (0.81 to 0.86, stable on repeat); Holovessel no gain. Mutator: bare agent names, length vs cap, one retry on gate errors.
 - 2026-11-30: stages A, B, D, E done; F built. Free default model at `/api/llm` (Gemini Flash-Lite, Petri's key in Vercel env `GEMINI_API_KEY`, shared with the lab; origin allow-list, max_tokens 1200, 40 req/IP/10 min, 300/day). Output guards on for Petri's chat (`public/runtime/output-guards.js`). Arena: 12/18 published, 11/18 tuned, 14/18 tuned+guard held. Data path: `lab/recorded/` -> `node lab/export.mjs` -> `public/data/bench.json`.
 - Sites dropped: Deadline Desk and Spare Hours (HTTP 402), Memory Policy Audit (needs a Worker in Node), BEZEN Reader (no actions).
 - Owner outreach is optional (public files, read-only actions); drafts in `outreach.md`.

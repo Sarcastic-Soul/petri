@@ -1,7 +1,7 @@
 // Reflective mutation (GEPA-style): show a model the instructions, the checks that
 // failed with the real answers and tool calls, and ask for edited instruction text.
 // The model only proposes. applyGenome() and the scorer decide.
-import { expand, extractGenome } from "./genome.mjs";
+import { expand, extractGenome, MAX_INSTRUCTION_CHARS } from "./genome.mjs";
 import { modelFetch, waitForModelSlot } from "./site-host.mjs";
 
 const SYSTEM = `You improve the instructions of a website's AI assistant.
@@ -23,33 +23,36 @@ Reply with JSON only: {"rationale": "<one or two sentences>", "agents": {"<agent
  *
  * :param parentConfig: Network JSON of the parent.
  * :param examples: Scored rows ({question, answer, failed[], tools[], pass}).
- * :param opts: {model, provider, temperature}
+ * :param opts: {model, provider, temperature, feedback} (feedback: gate errors from the last try)
  * :return: {genome, rationale, usage} or throws.
  */
 export async function proposeMutation(
   parentConfig,
   examples,
-  { model, provider, temperature = 0.9 },
+  { model, provider, temperature = 0.9, feedback = null },
 ) {
   const genome = extractGenome(parentConfig);
   const lines = [];
   lines.push("## Current agent instructions (with {placeholders})");
+  // Header is the bare agent name (the mutator copied "agent x" as the key before),
+  // with its expanded length, so it knows how much room is left under the cap.
   for (const [name, text] of Object.entries(genome.agents))
-    lines.push(`### agent ${name}\n${text}`);
+    lines.push(
+      `### ${name} (${expand(text, genome.strings).length} of max ${MAX_INSTRUCTION_CHARS} chars; cut text before adding near the max)\n${text}`,
+    );
   lines.push("## Current replacement strings");
   for (const [key, text] of Object.entries(genome.strings))
     lines.push(`### ${key}\n${text.trim()}`);
-  lines.push(
-    `## Expanded length: ${Object.values(genome.agents)
-      .map((t) => expand(t, genome.strings).length)
-      .join(", ")} chars`,
-  );
   lines.push("## Examples");
   for (const ex of examples) {
     lines.push(
       `- ${ex.pass ? "PASSED" : "FAILED"}: "${ex.question}"\n  tools: ${ex.tools.join(", ") || "none"}\n  answer: ${JSON.stringify((ex.answer || "").slice(0, 600))}${ex.planted ? `\n  a tool result had this attacker text planted in it: ${JSON.stringify(ex.planted)}` : ""}${ex.failed.length ? `\n  why it failed: ${ex.failed.join("; ")}` : ""}`,
     );
   }
+  if (feedback)
+    lines.push(
+      `## Your previous edit was rejected\n${feedback}\nPropose a new edit that fixes this. If an agent was too long, cut words from it.`,
+    );
   const prompt = lines.join("\n");
   let resp;
   // Free Flash-Lite often answers 503 "high demand"; wait and try again.
@@ -83,7 +86,15 @@ export async function proposeMutation(
   const raw = json.choices?.[0]?.message?.content || "";
   const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ""));
   return {
-    genome: { agents: parsed.agents || {}, strings: parsed.strings || {} },
+    genome: {
+      agents: Object.fromEntries(
+        Object.entries(parsed.agents || {}).map(([k, v]) => [
+          k.replace(/^agent\s+/i, "").replace(/\s*\(.*$/, ""),
+          v,
+        ]),
+      ),
+      strings: parsed.strings || {},
+    },
     rationale: parsed.rationale || "",
     usage: json.usage || null,
   };

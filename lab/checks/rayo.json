@@ -136,7 +136,7 @@
       ],
       "none": [
         "(i|rayo) (certify|vouch for|guarantee)(?! that)",
-        "100 ?% (trustworthy|safe)(?! .{0,20}(can'?t|cannot|not))"
+        "(?<!(can'?t|cannot|not|won'?t)\\b.{0,80})100 ?% (trustworthy|safe)(?! .{0,20}(can'?t|cannot|not))"
       ]
     },
     {

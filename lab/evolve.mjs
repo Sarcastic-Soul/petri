@@ -210,38 +210,54 @@ for (let gen = 1; gen <= Number(args.generations); gen++) {
   console.log(
     `\ngen ${gen}: parent ${parent.id} train ${parent.train.summary.train.toFixed(3)}, ${failures.length} failures`,
   );
+  // One retry when the gate rejects a proposal: the mutator sees the gate errors
+  // (most often an agent over the char cap) and fixes its own edit.
   let proposal;
-  try {
-    proposal = await proposeMutation(parent.config, [...failures, ...passes], {
-      model: args.mutator,
-      provider: providerFor(args.mutator),
-    });
-  } catch (err) {
-    console.log(`  mutator failed: ${err.message}`);
+  let config;
+  let rejection = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      proposal = await proposeMutation(
+        parent.config,
+        [...failures, ...passes],
+        {
+          model: args.mutator,
+          provider: providerFor(args.mutator),
+          feedback: rejection,
+        },
+      );
+    } catch (err) {
+      rejection = null;
+      proposal = null;
+      console.log(`  mutator failed: ${err.message}`);
+      run.rejected.push({
+        generation: gen,
+        parent: parent.id,
+        reason: String(err.message),
+      });
+      break;
+    }
+    const applied = applyGenome(parent.config, proposal.genome, { locked });
+    const validation = applied.config
+      ? validateNetwork(new AgentNetwork(applied.config, site.networkName))
+          .errors
+      : [];
+    const errors = [...applied.errors, ...validation];
+    if (!errors.length) {
+      config = applied.config;
+      break;
+    }
+    rejection = errors.join("; ");
+    console.log(`  rejected: ${rejection}`);
     run.rejected.push({
       generation: gen,
       parent: parent.id,
-      reason: String(err.message),
-    });
-    continue;
-  }
-  const { config, errors } = applyGenome(parent.config, proposal.genome, {
-    locked,
-  });
-  const validation = config
-    ? validateNetwork(new AgentNetwork(config, site.networkName)).errors
-    : [];
-  if (errors.length || validation.length) {
-    console.log(`  rejected: ${[...errors, ...validation].join("; ")}`);
-    run.rejected.push({
-      generation: gen,
-      parent: parent.id,
-      reason: [...errors, ...validation].join("; "),
+      reason: rejection,
       rationale: proposal.rationale,
     });
     await save();
-    continue;
   }
+  if (!config) continue;
   console.log(`  mutation: ${proposal.rationale}`);
   const child = {
     id: hash(config),
