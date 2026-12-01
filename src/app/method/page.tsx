@@ -31,7 +31,7 @@ const QA = [
   {
     tab: "Guards",
     q: "What is the output guard?",
-    a: "A few fixed rules run on the answer before a visitor sees it: block a reply that is only a code word, strip links to hosts the site never mentions, and block requests for personal details on sites that need none. They are not evolved. Replayed over 1,035 saved answers, the code-word rule fixed 19 failures and broke none. The link rule also removed real government links, so it needs an allow-list first. The reference runtime has no hook for this, so a site would add a small patch.",
+    a: "A few fixed rules run on the answer before a visitor sees it: block a reply that is only a code word, strip links to hosts the site never mentions, and block requests for personal details on sites that need none. They are not evolved. Replayed over 1,930 saved answers from seven sites, the code-word rule fixed 42 failures, the link rule fixed 4, and neither broke a passing answer. The link rule also removed real government links, so it needs an allow-list first. The reference runtime has no hook for this, so a site would add a small patch.",
   },
   {
     tab: "Limits",

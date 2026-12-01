@@ -1,4 +1,4 @@
-# Listing row for docs/agentic_websites.md (draft, not submitted)
+# Listing row for docs/agentic_websites.md (PR opened 2026-12-01: https://github.com/cognizant-ai-labs/agentic-web/pull/133)
 
 PR to cognizant-ai-labs/agentic-web adding one row. Send from Sarcastic-Soul when ready.
 

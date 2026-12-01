@@ -33,6 +33,27 @@ const SITES = {
     dir: "fixtures/sites/guesthouse_agentified",
     allowPersonal: true,
   },
+  skyline_air: {
+    checks: "lab/checks/tripair.json",
+    dir: "cache/sites/pham-canh.github.io",
+    // Booking a flight needs the passenger's name and contact details.
+    allowPersonal: true,
+  },
+  bounty_desk: {
+    checks: "lab/checks/bountydesk.json",
+    dir: "cache/sites/jdz-green.github.io",
+    allowPersonal: false,
+  },
+  rayo: {
+    checks: "lab/checks/rayo.json",
+    dir: "cache/sites/akshit9162.github.io",
+    allowPersonal: false,
+  },
+  holovessel: {
+    checks: "lab/checks/holovessel.json",
+    dir: "cache/sites/aphrogenes.com",
+    allowPersonal: false,
+  },
 };
 
 async function textFiles(dir) {
