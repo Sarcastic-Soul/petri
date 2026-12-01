@@ -203,7 +203,7 @@ Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The
 | B. Tuning engine | Evolution of instruction text, gates, held-out split | Evolution, `validateNetwork` gate, held-out split, temperature 0, `--repeats`, `--lock`, `--network`, quota stop, mutator retry | Check generator from site pages (checks are hand-written) |
 | C. Bench | Real public sites, baselines on 3 models, evolve runs | 7 sites on the website: Recalled?, Kasirku, Guesthouse example, Skyline Air, Bounty Desk, Rayo, Holovessel. Granite 3B and Flash-Lite baselines on all; Gemma 26B on 4. Evolve on all 7 | Gemma 26B baselines for Rayo, Holovessel, Skyline Air (stopped for low memory) |
 | D. Safety | Arena, output guards, guard replay | Arena page, `output_guards` in the runtime (on for Petri), replay over 1,930 answers from 7 sites (42 + 4 fixed, 0 broke), proposal posted (agentic-web discussion #134) | Attacker co-evolution (optional) |
-| E. Petri as an agentic site | Own network, bridge, free model, discovery | Network + 4 bridge reads for every site, free model `/api/llm`, WebMCP, A2A card, `llms.txt`, `build_network --check` and `check_partner` pass, challenge-list PR opened (agentic-web #133) | NANDA Index listing (needs the user's email account at nandaindex.org) |
+| E. Petri as an agentic site | Own network, bridge, free model, discovery | Network + 4 bridge reads for every site, free model `/api/llm`, WebMCP, A2A card, `llms.txt`, `build_network --check` and `check_partner` pass, challenge-list PR merged (agentic-web #133) | NANDA Index listing (needs the user's email account at nandaindex.org) |
 | F. Website | Pages, look, readability | Bench, site reports, Lab, Arena, Method, Ask, 404; favicon, OG image, JSON-LD, sitemap, nav state, icons. Copy reads counts and ranges from `bench.json` | Nothing |
 | G. Quality | Accessibility and browsers | 98 Playwright + axe tests on 5 browsers, CI green | Manual screen-reader pass (NVDA or VoiceOver) |
 | H. Shared tools | CLI, Action, docs | `pnpm petri inspect/score`, GitHub Action (`action/`), CI runs it on the live site | Publish the CLI to npm |
@@ -246,7 +246,7 @@ Gemini free pools on our account (per model, so each model has its own quota):
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
-- 2026-12-01 (evening): repo public; listing PR #133 and output_guards discussion #134 posted; guard replay covers all 7 sites. npm publish and demo video on hold.
+- 2026-12-01 (evening): repo public; listing PR #133 (merged) and output_guards discussion #134 posted; guard replay covers all 7 sites. npm publish and demo video on hold.
 - 2026-12-01 (later): all 7 sites on the website; Flash-Lite baselines for the new sites; Gemini thought-signature fix in the lab; Bounty Desk, Rayo evolves gave no gain.
 - 2026-12-01: Granite 3B baselines on 4 new sites; Skyline Air evolve gives the first held-out gain at 3B (0.81 to 0.86, stable on repeat); Holovessel no gain. Mutator: bare agent names, length vs cap, one retry on gate errors.
 - 2026-11-30: stages A, B, D, E done; F built. Free default model at `/api/llm` (Gemini Flash-Lite, Petri's key in Vercel env `GEMINI_API_KEY`, shared with the lab; origin allow-list, max_tokens 1200, 40 req/IP/10 min, 300/day). Output guards on for Petri's chat (`public/runtime/output-guards.js`). Arena: 12/18 published, 11/18 tuned, 14/18 tuned+guard held. Data path: `lab/recorded/` -> `node lab/export.mjs` -> `public/data/bench.json`.
