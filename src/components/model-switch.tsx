@@ -12,16 +12,18 @@ export type SwitchSite = {
 
 /**
  * The live thing on the home page: flip between the large and the small model and
- * watch the same three sites' published agents pass or fail their own checks.
+ * watch the same sites' published agents pass or fail their own checks.
  */
 export function ModelSwitch({
   sites,
   smallName,
   largeName,
+  dishSize = 148,
 }: {
   sites: SwitchSite[];
   smallName: string;
   largeName: string;
+  dishSize?: number;
 }) {
   const [isSmall, setSmall] = useState(true);
   return (
@@ -65,7 +67,7 @@ export function ModelSwitch({
             key={s.key}
             value={isSmall ? s.small : s.large}
             label={s.name}
-            size={148}
+            size={dishSize}
             fill={isSmall ? "var(--accent)" : "var(--ink)"}
           />
         ))}

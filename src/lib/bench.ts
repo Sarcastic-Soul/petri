@@ -108,10 +108,19 @@ export function small(site: Site): Baseline | undefined {
   return site.baselines.find((b) => b.model === site.evolve.target);
 }
 
+/** The large-model baseline: Gemma 4 26B where it was run, else Flash-Lite. */
 export function large(site: Site): Baseline | undefined {
-  return site.baselines.find(
-    (b) => b.model !== site.evolve.target && b.model.includes("gemma"),
-  );
+  const others = site.baselines.filter((b) => b.model !== site.evolve.target);
+  return others.find((b) => b.model.includes("gemma")) ?? others[0];
+}
+
+/** Lowest and highest of a list of pass rates, for copy such as "53 to 83%". */
+export function range(values: (number | null | undefined)[]) {
+  const v = values.filter((x): x is number => x != null);
+  if (!v.length) return "–";
+  const lo = Math.round(Math.min(...v) * 100);
+  const hi = Math.round(Math.max(...v) * 100);
+  return lo === hi ? `${lo}%` : `${lo} to ${hi}%`;
 }
 
 /** A difference this small is inside the measured run-to-run noise. */

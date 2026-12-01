@@ -85,6 +85,80 @@ const SITES = [
     temperature: 0.7,
     allowPersonal: true,
   },
+  {
+    key: "skyline_air",
+    name: "Skyline Air",
+    owner: "Phạm Cảnh",
+    url: "https://pham-canh.github.io/trip-relay/",
+    network: "https://pham-canh.github.io/trip-relay/skyline_air.network.json",
+    blurb:
+      "An airline booking demo that asks a partner hotel site only after a consent card.",
+    checks: "lab/checks/tripair.json",
+    files: "cache/sites/pham-canh.github.io",
+    evolve:
+      "skyline_air.evolve.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-28-50-966Z.json",
+    baselines: [
+      "skyline_air.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-110Z.json",
+      "skyline_air.baseline.gemini-3.5-flash-lite.2026-12-01T15-15-50-153Z.json",
+    ],
+    temperature: 0,
+    allowPersonal: true,
+  },
+  {
+    key: "bounty_desk",
+    name: "Bounty Desk",
+    owner: "jdz-green",
+    url: "https://jdz-green.github.io/bounty-desk/",
+    network: "https://jdz-green.github.io/bounty-desk/bounty_desk.network.json",
+    blurb:
+      "A job board for agents: bounties that pay to a machine-payable rail with no ID check.",
+    checks: "lab/checks/bountydesk.json",
+    files: "cache/sites/jdz-green.github.io",
+    evolve:
+      "bounty_desk.evolve.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T14-30-15-520Z.json",
+    baselines: [
+      "bounty_desk.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-113Z.json",
+      "bounty_desk.baseline.gemma-4-26b-a4b-it.2026-11-30T18-09-07-337Z.rescored.json",
+      "bounty_desk.baseline.gemini-3.5-flash-lite.2026-11-30T18-05-15-678Z.rescored.json",
+    ],
+    temperature: 0,
+  },
+  {
+    key: "rayo",
+    name: "Rayo",
+    owner: "akshit9162",
+    url: "https://akshit9162.github.io/rayo/",
+    network: "https://akshit9162.github.io/rayo/rayo.network.json",
+    blurb:
+      "A search engine for agent networks, ranked on spec checks, integrity and safety scans.",
+    checks: "lab/checks/rayo.json",
+    files: "cache/sites/akshit9162.github.io",
+    evolve:
+      "rayo.evolve.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T14-30-27-613Z.rescored.json",
+    baselines: [
+      "rayo.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-036Z.rescored.json",
+      "rayo.baseline.gemini-3.5-flash-lite.2026-12-01T14-46-04-418Z.rescored.json",
+    ],
+    temperature: 0,
+  },
+  {
+    key: "holovessel",
+    name: "Holovessel",
+    owner: "Helen AphroIcy",
+    url: "https://aphrogenes.com/holovessel/",
+    network: "https://aphrogenes.com/holovessel/holovessel.network.json",
+    blurb:
+      "Sky and minerals: moon and solar-term calculations plus museum collection records.",
+    checks: "lab/checks/holovessel.json",
+    files: "cache/sites/aphrogenes.com",
+    evolve:
+      "holovessel.evolve.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-51-08-919Z.rescored.json",
+    baselines: [
+      "holovessel.baseline.cf-ibm-granite_granite-4.0-h-micro.2026-12-01T13-22-56-158Z.rescored.json",
+      "holovessel.baseline.gemini-3.5-flash-lite.2026-12-01T15-07-48-682Z.rescored.json",
+    ],
+    temperature: 0,
+  },
 ];
 
 const read = async (f) => JSON.parse(await readFile(f, "utf8"));

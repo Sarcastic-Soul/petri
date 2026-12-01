@@ -6,7 +6,7 @@ Live: https://petri-agents.vercel.app
 
 ## What it found
 
-On three real agentic sites, large models (Gemma 4 26B, Gemini 3.5 Flash-Lite) passed 83 to 100% of each site's own checks. IBM Granite 4.0 Micro (3B) passed 53 to 83%. Tuning only the instruction text raised Recalled? from 88% to 98% on train checks with 21% fewer prompt tokens; held-out checks did not change, and the other two sites showed no real gain. One role-swap injection beat every instruction version; a fixed output guard stops it. Details and every recorded answer are on the site.
+On seven agentic sites (six real public sites from the challenge list and the challenge's example guesthouse), large models (Gemma 4 26B, Gemini 3.5 Flash-Lite) passed 83 to 100% of each site's own checks. IBM Granite 4.0 Micro (3B) passed 53 to 83%. Tuning only the instruction text raised Recalled? from 88% to 98% on train checks with 21% fewer prompt tokens (held-out flat), and Skyline Air from 81% to 86% on held-out checks (79% to 92% on train; the same on a repeat run). The other five sites showed no real gain: most of their failures are the model misreading its tool results. One role-swap injection beat every instruction version; a fixed output guard stops it. Details and every recorded answer are on the site.
 
 ## How it works
 

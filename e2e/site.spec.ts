@@ -6,6 +6,10 @@ const PAGES = [
   "/sites/recall_check",
   "/sites/tidewhistle_guesthouse",
   "/sites/shop_assistant",
+  "/sites/skyline_air",
+  "/sites/bounty_desk",
+  "/sites/rayo",
+  "/sites/holovessel",
   "/lab",
   "/arena",
   "/method",
@@ -42,10 +46,7 @@ test("model switch changes the dishes", async ({ page }) => {
   await page.goto("/");
   const first = page.getByRole("img", { name: /Recalled\?:/ }).first();
   const small = await first.getAttribute("aria-label");
-  await page
-    .getByText(/Gemma 4 26B/)
-    .first()
-    .click();
+  await page.locator("label", { hasText: /Large model|Gemma 4 26B/ }).click();
   await expect(first).not.toHaveAttribute("aria-label", small ?? "");
 });
 

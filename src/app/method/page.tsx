@@ -36,7 +36,7 @@ const QA = [
   {
     tab: "Limits",
     q: "What can't Petri do yet?",
-    a: "It cannot fix a model that does not read its tool results, and instruction text alone did not stop a role-swap injection on a 3B model. Live runs from the website are not open. Only three sites are on the bench so far.",
+    a: "It cannot fix a model that does not read its tool results, and instruction text alone did not stop a role-swap injection on a 3B model. Live runs from the website are not open. Seven sites are on the bench so far, and tuning gave a real gain on two of them.",
   },
 ];
 

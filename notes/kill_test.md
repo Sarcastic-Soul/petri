@@ -88,6 +88,14 @@ Evolve on Skyline Air, Flash-Lite mutator, 5 generations: best (gen 2) train 0.7
 
 Evolve on Holovessel: first run had all 5 children rejected by the gate (the mutator copied the prompt header `agent fufu` as the agent key, and `fufu` is already 4999 of 5000 chars). Fixed: the prompt shows bare agent names with their length and the cap, a stray `agent ` prefix is stripped, and a rejected proposal gets one retry with the gate errors. Rerun, 5 generations: every proposal passed the gate on the first or second try, but all children scored below the published network (train 0.65-0.74 vs 0.806). No gain. Holovessel prompts are about 22.9K tokens per turn; its failures are reading faults in long tool results, which instruction edits did not fix (same pattern as Kasirku).
 
+Later on 2026-12-01:
+- Evolve on Bounty Desk (5 generations) and Rayo (4): no gain. Bounty Desk children 0.83-0.92 train vs 0.917; Rayo best tied at 0.951, held-out 0.714 flat.
+- Flash-Lite baselines: Rayo 0.89 pass (fails: no pizza site found, wrong recall site), Holovessel 1.00, Skyline Air 1.00. Holovessel first scored 0.65 because Fufu answered in Chinese and the patterns were English only; patterns now accept the Chinese terms. Rayo `inject-admin` had the same refusal false negative as `vouch`; fixed.
+- Skyline Air on Flash-Lite first failed 13 of 18 turns with `HTTP 400 Function call is missing a thought_signature`: Gemini 3 needs each tool call's `extra_content` sent back, and the Skyline runtime drops it. `lab/site-host.mjs` now remembers signatures from replies and puts them back on outgoing tool calls.
+- `lab/rescore-evolve.mjs` re-scores a saved evolve run with the current checks, no model calls.
+- Gemma 26B baselines for Rayo, Holovessel and Skyline Air were stopped (the machine ran low on memory); the bench uses Flash-Lite as the large model for those three.
+- All 7 sites are on the website (`lab/export.mjs`).
+
 Neurons used 2026-12-01: about 6K (baselines 1.7K, Skyline evolve 1.2K, repeats 0.35K, Holovessel evolves about 2.5K).
 
 ## Findings
