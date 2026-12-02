@@ -138,4 +138,37 @@ export class PetriData {
     const data = await PetriData.load();
     return data.method;
   }
+
+  /** Live static check of another site (Petri's /api/check), trimmed for a model. */
+  static async checkSite(url) {
+    const api = new URL("./api/check", import.meta.url);
+    api.searchParams.set("url", String(url || "").slice(0, 300));
+    let resp;
+    try {
+      resp = await fetch(api, { credentials: "omit" });
+    } catch {
+      return { ok: false, error: "Could not reach Petri's checker." };
+    }
+    const r = await resp.json().catch(() => ({ error: `HTTP ${resp.status}` }));
+    if (!resp.ok || r.error) return { ok: false, error: r.error };
+    return {
+      ok: true,
+      kind: "static check of public files; not a measured score",
+      site: r.brand || r.network,
+      network: r.networkUrl,
+      defaultModel: r.model,
+      agents: r.agents.length,
+      actions: r.actions,
+      partners: r.partners,
+      promptTokensPerMessage: r.turnTokens,
+      findings: r.findings.map((f) => ({
+        level: f.level,
+        title: f.title,
+        why: f.why,
+        fix: f.fix ? f.fix.body.slice(0, 600) : undefined,
+      })),
+      alreadyFine: r.good,
+      fullReport: `${new URL("./check", import.meta.url).href}?url=${encodeURIComponent(url)}`,
+    };
+  }
 }

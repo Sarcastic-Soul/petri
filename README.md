@@ -17,7 +17,7 @@ On seven agentic sites (six real public sites from the challenge list and the ch
 - **Guards** (`public/runtime/output-guards.js`): fixed rules on the final answer, turned on with an `output_guards` block in `agent-manifest.json`.
 - **Site** (`src/`): reads only `public/data/bench.json`, which `node lab/export.mjs` builds from the curated runs in `lab/recorded/`.
 
-Petri is itself an open agentic website: `public/agent-manifest.json`, `public/petri.network.json` (from `public/petri.hocon`), four read actions shared with every site through `public/bridge/`, a WebMCP registration (`public/webmcp.js`) and an A2A card (`public/.well-known/agent-card.json`). Other sites can call it at `https://petri-agents.vercel.app/petri`.
+Petri is itself an open agentic website: `public/agent-manifest.json`, `public/petri.network.json` (from `public/petri.hocon`), five read actions shared with every site (including `check_site`, a live static check of any agentic site) through `public/bridge/`, a WebMCP registration (`public/webmcp.js`) and an A2A card (`public/.well-known/agent-card.json`). Other sites can call it at `https://petri-agents.vercel.app/petri`.
 
 ## The `petri` CLI
 

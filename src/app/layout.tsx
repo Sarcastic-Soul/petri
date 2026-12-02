@@ -42,7 +42,10 @@ function Nav() {
         />
         Petri
       </Link>
-      <nav aria-label="Main" className="flex items-center gap-x-4 sm:gap-x-6">
+      <nav
+        aria-label="Main"
+        className="flex flex-wrap items-center gap-x-3 sm:gap-x-6"
+      >
         <NavLinks />
       </nav>
     </header>

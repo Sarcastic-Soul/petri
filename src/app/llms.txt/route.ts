@@ -11,7 +11,7 @@ export function GET() {
     "> Petri tests other websites' public AI agent networks on a small (3B) model against each site's own facts, tunes only the instruction text, and publishes every score, diff and recorded answer. Every number comes from a recorded run; scoring is deterministic code, never a model judge.",
     "",
     "Petri is itself an open agentic website. Call its agent network at " +
-      `${BASE}/petri (manifest ${BASE}/agent-manifest.json). Its bridge shares four read actions with every site: get_bench, get_site_report, get_check, get_method.`,
+      `${BASE}/petri (manifest ${BASE}/agent-manifest.json). Its bridge shares five read actions with every site: get_bench, get_site_report, get_check, get_method, check_site (live static check of any agentic site; also GET ${BASE}/api/check?url=...).`,
     "",
     "## Results",
     "",

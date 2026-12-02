@@ -65,7 +65,13 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_bench", "get_site_report", "get_check", "get_method"]
+    "agentTools": [
+      "get_bench",
+      "get_site_report",
+      "get_check",
+      "get_method",
+      "check_site"
+    ]
   },
   "output_guards": {
     "version": 1,

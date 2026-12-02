@@ -1,5 +1,5 @@
 // WebMCP: expose Petri's read actions to browser agents (document.modelContext).
-// It registers nothing where the browser does not offer WebMCP. Same four reads as the
+// It registers nothing where the browser does not offer WebMCP. Same five reads as the
 // chat and the bridge, from the same published data.
 import { PetriActions } from "./site-actions.js";
 

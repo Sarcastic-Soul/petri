@@ -13,6 +13,7 @@ const PAGES = [
   "/lab",
   "/arena",
   "/method",
+  "/check",
 ];
 
 for (const path of PAGES) {
@@ -105,4 +106,26 @@ test("free model refuses other origins", async ({ request }) => {
     data: { messages: [] },
   });
   expect(r.status()).toBe(403);
+});
+
+test("site check refuses private and non-https addresses", async ({
+  request,
+}) => {
+  for (const [url, msg] of [
+    ["http://169.254.169.254/", "Only https"],
+    ["https://localhost/", "Only public"],
+    ["https://10.0.0.1/", "Only public"],
+  ]) {
+    const r = await request.get(`/api/check?url=${encodeURIComponent(url)}`);
+    expect(r.status(), url).toBeGreaterThanOrEqual(400);
+    expect((await r.json()).error, url).toContain(msg);
+  }
+});
+
+test("site check form shows an error for a bad address", async ({ page }) => {
+  await page.goto("/check");
+  await page.getByLabel("Site address").fill("https://localhost/");
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByText("Only public sites.")).toBeVisible();
+  expect(page.url()).toContain("/check?url=");
 });

@@ -41,6 +41,13 @@
       "description": "How Petri scores (deterministic checks), splits train and held-out, limits mutations, and measures noise.",
       "tags": ["method"],
       "examples": ["How does Petri decide if an answer passed?"]
+    },
+    {
+      "id": "check_site",
+      "name": "Check a site",
+      "description": "Live static check of any open agentic website's public agent files: agents, actions, partners, prompt size per message, and ranked findings with fixes. Runs none of the site's code.",
+      "tags": ["evaluation", "safety"],
+      "examples": ["Is https://example.org/ ready for a 3B model?"]
     }
   ],
   "additionalInterfaces": [

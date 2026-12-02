@@ -28,6 +28,7 @@ The problem it solves: on the open agentic web, someone pays for every model cal
 |---|---|
 | **Bench** (home) | A public leaderboard of real agentic sites from the challenge list: accuracy, cost per 100 chats, injection resistance, before and after tuning. |
 | **Lab** | Paste any network URL. Petri builds checks from the site, scores the baseline, then runs the evolution live (or replays a recorded run). Shows fitness curve, cost-vs-accuracy chart (Pareto front), lineage tree, instruction diff, and export or open a PR. |
+| **Check** (`/check`, added 2026-12-02) | Paste any agentic site. Petri reads its public agent files (runs none of its code, calls no model) and lists findings ranked high to low, each tied to a bench measurement, with a fix to paste: missing output guards, long front agent, prompt size per message against free-tier limits, write actions, CORS. Same check as `GET /api/check?url=` and the `check_site` action (chat, bridge, WebMCP). |
 | **Site report** | One page per tuned site: scorecard, the diff, and a side-by-side chat with the original vs the tuned network on the same cheap model. |
 | **Arena** | The adversarial view: attacker prompts evolving against the site's defences, attack success rate going down over generations. |
 | **Kit** | Docs and downloads for the shared tools (section 7). |
@@ -246,6 +247,7 @@ Gemini free pools on our account (per model, so each model has its own quota):
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
+- 2026-12-02 (later): live Check page and `/api/check` (static check of any agentic site, safe fetch: https only, public addresses only, size and time caps, rate limits); `check_site` added as Petri's fifth read action.
 - 2026-12-02: Gemma 26B baselines for Skyline Air and Rayo on the bench; Holovessel too big for Gemma free tier; Skyline `flex` check fixed.
 - 2026-12-01 (evening): repo public; listing PR #133 (merged) and output_guards discussion #134 posted; guard replay covers all 7 sites. npm publish and demo video on hold.
 - 2026-12-01 (later): all 7 sites on the website; Flash-Lite baselines for the new sites; Gemini thought-signature fix in the lab; Bounty Desk, Rayo evolves gave no gain.

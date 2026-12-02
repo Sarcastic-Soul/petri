@@ -2,8 +2,9 @@
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
 //
-// All four are reads over public data (data/bench.json): recorded scores, diffs and
-// answers. None changes anything, so none asks the visitor first.
+// All five are reads: four over public data (data/bench.json), and check_site, which
+// asks Petri's /api/check to read another site's public agent files. None changes
+// anything, so none asks the visitor first.
 import { PetriData } from "./petri-data.js";
 
 /**
@@ -86,6 +87,28 @@ export class PetriActions {
           additionalProperties: false,
         },
         execute: () => PetriData.method(),
+        ...extra,
+      },
+      {
+        name: "check_site",
+        description:
+          "Check any open agentic website live, by reading its public agent files (agent-manifest.json, the network file, the actions module as text). Runs none of its code and calls no model. Returns its agents, page actions, partner sites, estimated prompt tokens per visitor message, and findings ranked high, medium or low, each with why and, where there is one, a fix to paste. Use it when the visitor gives a site address Petri has not tested, or asks whether a site is ready for small models.",
+        effect: "read",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          required: ["url"],
+          properties: {
+            url: {
+              type: "string",
+              minLength: 4,
+              maxLength: 300,
+              description:
+                "The site's address, the page with its chat, or its .network.json link, as the visitor gave it.",
+            },
+          },
+        },
+        execute: (args) => PetriData.checkSite(args.url),
         ...extra,
       },
     ];
