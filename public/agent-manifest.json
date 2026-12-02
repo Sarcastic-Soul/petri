@@ -5,9 +5,10 @@
       "name": "petri",
       "front_man": "petri_guide",
       "hocon": "./petri.network.json",
-      "description": "Ask which agentic websites Petri has tested, how their agents score on a small model, what tuning changed and what still fails.",
+      "description": "Ask Petri to audit an agentic website (prompt injection, talking to other agents, small-model fit), or ask which sites it has measured, how they scored on a small model and what still fails.",
       "tags": ["agentified-website", "evaluation", "small-models"],
       "sample_queries": [
+        "Audit https://pham-canh.github.io/trip-relay/ for me.",
         "Which sites has Petri tested, and how do they score on a small model?",
         "What did tuning change on Recalled?, and did it hold on the held-out checks?",
         "Why does the Kasirku shop assistant fail on a 3B model?",

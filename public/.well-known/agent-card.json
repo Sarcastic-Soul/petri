@@ -1,7 +1,7 @@
 {
   "protocolVersion": "0.3.0",
   "name": "Petri",
-  "description": "Tests public agentic websites' agent networks on a small (3B) model, tunes their instruction text, and publishes the scores, diffs and recorded answers. Read-only.",
+  "description": "Audits agentic websites for prompt injection, talking to other agents and small-model fit, and reports what is broken and how to fix it. Backed by measured runs on seven real sites (scores, diffs, recorded answers). Read-only.",
   "url": "https://petri-agents.vercel.app/petri",
   "preferredTransport": "nsdeploy-link/v1",
   "version": "1.0.0",
@@ -45,7 +45,7 @@
     {
       "id": "check_site",
       "name": "Check a site",
-      "description": "Live static check of any open agentic website's public agent files: agents, actions, partners, prompt size per message, and ranked findings with fixes. Runs none of the site's code.",
+      "description": "Live audit of any open agentic website from its public files: prompt injection, talking to other agents (agent card, partners, CORS) and small-model fit, as ranked findings with fixes. Runs none of the site's code.",
       "tags": ["evaluation", "safety"],
       "examples": ["Is https://example.org/ ready for a 3B model?"]
     }

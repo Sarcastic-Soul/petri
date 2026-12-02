@@ -8,7 +8,8 @@ export function GET() {
   const lines = [
     "# Petri",
     "",
-    "> Petri tests other websites' public AI agent networks on a small (3B) model against each site's own facts, tunes only the instruction text, and publishes every score, diff and recorded answer. Every number comes from a recorded run; scoring is deterministic code, never a model judge.",
+    "> Petri audits agentic websites in three areas: prompt injection, talking to other agents, and fit for a visitor's small model. It reports what is broken and how to fix it. Paste any site at " +
+      `${BASE}/check (or GET ${BASE}/api/check?url=...). The audit reads public files only and runs no model; its findings are backed by measured runs on seven real sites, where Petri scored each site's agents on a 3B model against the site's own facts, tried tuning the instruction text, and published every score, diff and recorded answer. Scoring is deterministic code, never a model judge.`,
     "",
     "Petri is itself an open agentic website. Call its agent network at " +
       `${BASE}/petri (manifest ${BASE}/agent-manifest.json). Its bridge shares five read actions with every site: get_bench, get_site_report, get_check, get_method, check_site (live static check of any agentic site; also GET ${BASE}/api/check?url=...).`,
@@ -23,6 +24,7 @@ export function GET() {
     "",
     "## Pages",
     "",
+    `- [Audit](${BASE}/check): audit any agentic site (prompt injection, agent-to-agent calls, small-model fit) with fixes`,
     `- [Bench](${BASE}/): leaderboard, model switch, quoted answers`,
     `- [Lab](${BASE}/lab): step-through replay of a recorded tuning run, how to run the lab`,
     `- [Arena](${BASE}/arena): every injection and planted attack, per model and version`,

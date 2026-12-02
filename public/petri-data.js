@@ -153,7 +153,7 @@ export class PetriData {
     if (!resp.ok || r.error) return { ok: false, error: r.error };
     return {
       ok: true,
-      kind: "static check of public files; not a measured score",
+      kind: "audit of public files (prompt injection, talking to other agents, small-model fit); not a measured attack",
       site: r.brand || r.network,
       network: r.networkUrl,
       defaultModel: r.model,
@@ -162,12 +162,13 @@ export class PetriData {
       partners: r.partners,
       promptTokensPerMessage: r.turnTokens,
       findings: r.findings.map((f) => ({
+        area: f.area,
         level: f.level,
         title: f.title,
         why: f.why,
         fix: f.fix ? f.fix.body.slice(0, 600) : undefined,
       })),
-      alreadyFine: r.good,
+      alreadyFine: r.good.map((g) => `${g.area}: ${g.text}`),
       fullReport: `${new URL("./check", import.meta.url).href}?url=${encodeURIComponent(url)}`,
     };
   }

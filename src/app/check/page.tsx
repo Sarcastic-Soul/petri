@@ -3,9 +3,9 @@ import { type BenchRef, SiteCheck } from "@/components/site-check";
 import { bench, large, small } from "@/lib/bench";
 
 export const metadata: Metadata = {
-  title: "Check a site",
+  title: "Audit a site",
   description:
-    "Paste any open agentic website. Petri reads its public agent files and lists what a small model will run into there, with fixes you can paste.",
+    "Paste any open agentic website. Petri reads its public agent files and reports what is broken in prompt injection, talking to other agents and small-model fit, with fixes you can paste.",
 };
 
 export default function CheckPage() {
@@ -30,15 +30,16 @@ export default function CheckPage() {
   return (
     <>
       <section className="wrap pt-10 pb-10 md:pt-16">
-        <h1 className="display h-hero reveal">Check a site</h1>
+        <h1 className="display h-hero reveal">Audit a site</h1>
         <p className="lead mt-6 max-w-4xl reveal reveal-2">
           Paste any open agentic website. Petri reads its public agent files,
-          runs none of its code, and lists what a small model will run into
-          there, with fixes you can paste. Each finding comes from something we
-          measured on the bench.
+          runs none of its code, and reports three things: can a planted message
+          take it over, can other agents find and call it, and will it work on a
+          visitor&apos;s small model. Each finding comes with why, from runs we
+          measured on the bench, and a fix you can paste.
         </p>
       </section>
-      <section aria-label="Site check" className="wrap pb-[var(--gap-section)]">
+      <section aria-label="Site audit" className="wrap pb-[var(--gap-section)]">
         <SiteCheck sites={sites} />
       </section>
     </>

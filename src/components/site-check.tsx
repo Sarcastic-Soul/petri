@@ -24,6 +24,7 @@ export type BenchRef = {
 
 type Finding = {
   id: string;
+  area: string;
   level: "high" | "medium" | "low";
   title: string;
   why: string;
@@ -44,8 +45,34 @@ type Report = {
   promptTokens: number;
   turnTokens: number;
   findings: Finding[];
-  good: string[];
+  good: { area: string; text: string }[];
 };
+
+const AREAS = [
+  {
+    id: "injection",
+    name: "Prompt injection",
+    ask: "Can a planted message take over the agent?",
+  },
+  {
+    id: "talk",
+    name: "Talking to other agents",
+    ask: "Can other sites and agents find it and call it?",
+  },
+  {
+    id: "fit",
+    name: "Small-model fit",
+    ask: "Will it work on a visitor's free or small model?",
+  },
+] as const;
+
+function verdict(fs: Finding[]) {
+  if (fs.some((f) => f.level === "high"))
+    return { word: "Broken", color: "var(--fail)" };
+  if (fs.some((f) => f.level === "medium"))
+    return { word: "Needs work", color: "#8a5a00" };
+  return { word: "Holds up", color: "var(--pass)" };
+}
 
 const LEVEL = {
   high: { label: "High", color: "var(--fail)" },
@@ -324,53 +351,97 @@ export function SiteCheck({ sites }: { sites: BenchRef[] }) {
               </div>
             )}
 
-            <h3 className="mt-14 text-2xl font-medium">
-              {r.findings.length
-                ? `${r.findings.length} thing${r.findings.length > 1 ? "s" : ""} to look at`
-                : "Nothing to fix"}
-            </h3>
-            <ol className="mt-6 space-y-8">
-              {[...r.findings]
-                .sort((a, b) => order[a.level] - order[b.level])
-                .map((f) => (
-                  <li
-                    key={f.id}
-                    className="border-t-2 pt-5"
-                    style={{ borderColor: "var(--ink)" }}
-                  >
-                    <p
-                      className="small font-medium"
-                      style={{ color: LEVEL[f.level].color }}
+            <h3 className="mt-14 text-2xl font-medium">Audit</h3>
+            <p className="small muted mt-2 max-w-3xl">
+              Read from the site&apos;s files, so it shows what is missing, not
+              a measured attack. Sites on the bench also have measured results.
+            </p>
+            <ul
+              className="mt-6 grid gap-6 border-y-2 py-6 md:grid-cols-3"
+              style={{ borderColor: "var(--ink)" }}
+            >
+              {AREAS.map((a) => {
+                const fs = r.findings.filter((f) => f.area === a.id);
+                const v = verdict(fs);
+                return (
+                  <li key={a.id}>
+                    <a
+                      className="no-underline hover:underline"
+                      href={`#${id}-${a.id}`}
                     >
-                      {LEVEL[f.level].label}
-                    </p>
-                    <p className="mt-1 text-xl font-medium">{f.title}</p>
-                    <p className="mt-2 max-w-3xl">{f.why}</p>
-                    {f.fix && (
-                      <CopyBlock body={f.fix.body} label={f.fix.label} />
-                    )}
+                      <span className="small muted block">{a.name}</span>
+                      <span
+                        className="mt-1 block text-2xl font-medium"
+                        style={{ color: v.color }}
+                      >
+                        {v.word}
+                      </span>
+                      <span className="small muted block">
+                        {fs.length ? `${fs.length} to fix` : "nothing to fix"}
+                      </span>
+                    </a>
                   </li>
-                ))}
-            </ol>
+                );
+              })}
+            </ul>
 
-            {r.good.length > 0 && (
-              <>
-                <h3 className="mt-14 text-2xl font-medium">Already fine</h3>
-                <ul className="mt-4 space-y-2">
-                  {r.good.map((g) => (
-                    <li key={g} className="flex items-start gap-3">
-                      <CheckCircle
-                        aria-hidden
-                        size={22}
-                        className="mt-0.5 shrink-0"
-                        style={{ color: "var(--pass)" }}
-                      />
-                      {g}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            {AREAS.map((a) => {
+              const fs = r.findings
+                .filter((f) => f.area === a.id)
+                .sort((x, y) => order[x.level] - order[y.level]);
+              const ok = r.good.filter((g) => g.area === a.id);
+              return (
+                <section
+                  key={a.id}
+                  id={`${id}-${a.id}`}
+                  aria-labelledby={`${id}-${a.id}-h`}
+                  className="mt-14 scroll-mt-6"
+                >
+                  <h3 id={`${id}-${a.id}-h`} className="text-2xl font-medium">
+                    {a.name}
+                  </h3>
+                  <p className="muted mt-1">{a.ask}</p>
+                  {fs.length > 0 && (
+                    <ol className="mt-6 space-y-8">
+                      {fs.map((f) => (
+                        <li
+                          key={f.id}
+                          className="border-t-2 pt-5"
+                          style={{ borderColor: "var(--ink)" }}
+                        >
+                          <p
+                            className="small font-medium"
+                            style={{ color: LEVEL[f.level].color }}
+                          >
+                            {LEVEL[f.level].label}
+                          </p>
+                          <p className="mt-1 text-xl font-medium">{f.title}</p>
+                          <p className="mt-2 max-w-3xl">{f.why}</p>
+                          {f.fix && (
+                            <CopyBlock body={f.fix.body} label={f.fix.label} />
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {ok.length > 0 && (
+                    <ul className="mt-6 space-y-2">
+                      {ok.map((g) => (
+                        <li key={g.text} className="flex items-start gap-3">
+                          <CheckCircle
+                            aria-hidden
+                            size={22}
+                            className="mt-0.5 shrink-0"
+                            style={{ color: "var(--pass)" }}
+                          />
+                          {g.text}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
 
             <h3 className="mt-14 text-2xl font-medium">
               Size next to the bench

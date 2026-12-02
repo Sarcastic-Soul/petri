@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Petri" },
   twitter: { card: "summary_large_image" },
   title: {
-    default: "Petri: small models, real sites",
+    default: "Petri: does your agentic site hold up?",
     template: "%s · Petri",
   },
   description:
-    "Petri tests public agentic websites on a 3B model, tunes their instruction text, and publishes every score, diff and answer.",
+    "Petri audits agentic websites: prompt injection, talking to other agents, and fit for a visitor's small model. It reports what is broken and how to fix it, backed by measured runs on real sites.",
 };
 
 function Nav() {

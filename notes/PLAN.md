@@ -188,6 +188,10 @@ Testing matrix: Playwright projects for Chromium, Firefox, WebKit, Pixel 7 and i
 
 ## 8. How we position it (and what we must not claim)
 
+**Pivot (2026-12-02, agreed with the user):** "Agentic websites are the future, but does yours hold up?" Petri audits a site in three areas (prompt injection, talking to other agents, small-model fit) and reports what is broken and how to fix it. The Audit page (`/check`) is the product; the bench is the evidence behind each finding. Reason: tuning instruction text did not beat noise on 5 of 7 sites (experiment 3, `notes/kill_test.md`), while the guard result (46 fixed, 0 broken) and the failure diagnosis (0 tool-choice failures, 19 of 41 reading) hold. Rule: an audit of any site is read from its files and never claims a measured attack; only bench sites have measured results.
+
+Older positioning, kept for the record:
+
 - Prior art: GEPA/DSPy already show "same quality on a cheaper model" (Databricks, Shopify), and 2026 papers co-evolve attackers and defenders (mostly by training model weights). Our claim is the target, not the method: a public, data-only agent network that any site publishes, evolved without the owner's code or server, in JS, and returned as a reviewable diff.
 - Run real GEPA offline on one network as a baseline and report the comparison honestly.
 - Cite: GEPA, Promptbreeder, EvoPrompt, Language Model Crossover, AgentDojo, and the judges' own work (Miikkulainen's "Values Shape What Self-Improving Coding Agents Build", TerraLingua by Hodjat and Miikkulainen). Check every arXiv id before printing.
@@ -247,6 +251,7 @@ Gemini free pools on our account (per model, so each model has its own quota):
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
+- 2026-12-02 (evening): pivot to the audit framing (section 8). Audit report grouped into prompt injection, talking to other agents (agent card, partners reachable, CORS) and small-model fit, each with a verdict; home, audit page, README, llms.txt, agent card and Petri's own guide rewritten to match. Experiment 3 done: no gain from result shaping; safety-sentence gate added.
 - 2026-12-02 (later): live Check page and `/api/check` (static check of any agentic site, safe fetch: https only, public addresses only, size and time caps, rate limits); `check_site` added as Petri's fifth read action.
 - 2026-12-02: Gemma 26B baselines for Skyline Air and Rayo on the bench; Holovessel too big for Gemma free tier; Skyline `flex` check fixed.
 - 2026-12-01 (evening): repo public; listing PR #133 (merged) and output_guards discussion #134 posted; guard replay covers all 7 sites. npm publish and demo video on hold.

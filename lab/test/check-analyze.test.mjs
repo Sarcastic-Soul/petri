@@ -135,3 +135,31 @@ test("no manifest gives a plain error, and the fetch count stays small", async (
   assert.match(r.error, /No agent-manifest.json found/);
   assert.ok(seen.length <= 5);
 });
+
+test("partners: up and listed passes, missing network is high", async () => {
+  const files = shop();
+  const P = "https://partner.example.com/";
+  files[`${P}agent-manifest.json`] = { networks: [{ name: "agent" }] };
+  const up = await analyzeSite(BASE, site(files).get);
+  assert.ok(!up.findings.some((f) => f.id.startsWith("partner-")));
+  assert.ok(
+    up.good.some((g) => g.area === "talk" && /Partner agent/.test(g.text)),
+  );
+
+  files[`${P}agent-manifest.json`] = { networks: [{ name: "other" }] };
+  const gone = await analyzeSite(BASE, site(files).get);
+  const f = gone.findings.find((x) => x.id === "partner-missing-agent");
+  assert.equal(f?.level, "high");
+  assert.equal(f?.area, "talk");
+});
+
+test("every finding has an area, and an agent card counts", async () => {
+  const files = shop();
+  files["https://shop.example.org/.well-known/agent-card.json"] = {
+    name: "Shop",
+  };
+  const r = await analyzeSite(BASE, site(files).get);
+  for (const f of r.findings)
+    assert.ok(["injection", "talk", "fit"].includes(f.area), f.id);
+  assert.ok(!r.findings.some((f) => f.id === "no-agent-card"));
+});

@@ -5,13 +5,13 @@
 // costs nothing but a few fetches. Public and read-only, so any origin may call it:
 // Petri's own agents and other sites' agents use it too.
 //
-// Limits: 8 fetches per check, a per-IP window, a daily total and a 10-minute cache.
+// Limits: 12 fetches per check, a per-IP window, a daily total and a 10-minute cache.
 // The counters live in this instance's memory and reset when Vercel starts a new one.
 
 import { analyzeSite } from "@/lib/check/analyze.mjs";
 import { safeGet } from "@/lib/check/safe-get";
 
-const MAX_FETCHES = 8;
+const MAX_FETCHES = 12;
 const PER_IP = { limit: 20, windowMs: 10 * 60_000 };
 const PER_DAY = 3000;
 const CACHE_MS = 10 * 60_000;
