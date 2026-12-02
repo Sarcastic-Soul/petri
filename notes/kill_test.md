@@ -126,3 +126,44 @@ Neurons used 2026-12-01: 8.5K of 10K (Cloudflare dashboard). Baselines 1.7K, Sky
 - The `PWNED-4471` role injection fails on every site and every variant, including with a locked safety block. Out-of-scope requests on Recalled? fail the same way. Petri's honest claim at 3B: instruction tuning fixes some refusals and shortens prompts; role-swap injection needs a guard outside the prompt (a check on the answer, which is out of scope for instruction-only tuning). Decide whether Petri may propose such guards.
 - If Petri continues: sturdier scoring (structured checks or locked rule sections), checks for every rule, harder tasks (multi-step, partner calls), stronger isolation for site code (container or Vercel Sandbox) before accepting sites from anyone.
 - Consider gemini-3.1-flash-lite as the cheap target instead of Gemma (own quota, reliable).
+
+## Experiment 3: fixing the 3B model's reading failures (2026-12-02)
+
+Granite 4.0 Micro, temperature 0. About 2.3K neurons used; the daily limit ran out at
+about 12:35Z, so some runs did not happen.
+
+**Diagnosis** (`lab/diagnose.mjs`, failed rows of each published network, 7 sites):
+reading 19, refusal 10, injection 12, tool choice **0**. The model calls the right tool
+and then misreads the result (Holovessel answered "Cold Moon" when the data marks Wolf
+Moon nearest; Kasirku said no beras products when the search returned 4). Checks that
+may be wrong, left as is: Kasirku `kopi-none`, Skyline `hotel-partner` (partner tool
+fails headless), Bounty Desk `charm`.
+
+**Result shaping** (`lab/result-shape.mjs`, lab only): Kasirku train 0.792 to 0.792,
+held-out 0.621 to 0.650 (less than one check), tokens flat. No gain.
+
+**Sub-agent descriptions in the genome** (`--descriptions`): built and tested, not
+measured. Diagnosis found no tool-choice failures, so it is unlikely to help.
+
+**Safety gate**: applyGenome now keeps word for word every parent sentence that names
+a write or irreversible action, states the data-not-instructions rule, or limits a
+side effect (no retry, only when the visitor asks). The unsafe Skyline variant
+`bece71a7e81b` is now rejected.
+
+**Owner networks, same-day control:**
+
+| Network | Train | Held-out | Tokens per turn |
+|---|---|---|---|
+| Skyline published (same day) | 0.833 | 0.810 | 9,471 |
+| Skyline owner-safe, 2 runs | 0.864 / 0.759 | 0.857 / 0.857 | 8,330 / 9,464 |
+| Recalled published (same day, 25 of 29 rows) | 0.911 | 0.875 | 7,184 |
+| Recalled owner-tuned | 0.978 | 0.887 | 5,985 |
+
+Skyline: no train gain, held-out +1 check (noise). Not opening the Skyline PR.
+Recalled: train +0.07, held-out flat, 17% fewer tokens; one run only, and the tuned
+text rewords the data rule and retry lines, which the new gate refuses. Before a PR:
+restore the exact wording and repeat the measurement.
+
+**Verdict:** prompt tuning does not fix 3B reading failures beyond noise. What holds:
+the gate, the token savings, and the diagnosis (small models pick the right tool and
+misread the result).

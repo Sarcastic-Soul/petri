@@ -33,6 +33,8 @@ const { values: args } = parseArgs({
     repeats: { type: "string", default: "1" },
     // Add Petri's fixed safety block to every agent; children may not drop it.
     lock: { type: "boolean", default: false },
+    // Also let the mutator edit sub-agents' function descriptions (genome.mjs).
+    descriptions: { type: "boolean", default: false },
   },
 });
 
@@ -61,6 +63,11 @@ if (args.lock) {
     throw new Error("--lock changes the start network; drop --baseline-run");
   site.baseline = lockBlock(site.baseline, SAFETY_BLOCK);
 }
+// Sentences about these actions must survive every edit word for word (applyGenome).
+const writeActions = site.registry
+  .catalog(site.scope)
+  .filter((a) => a.effect && a.effect !== "read")
+  .map((a) => a.name);
 const repeats = Math.max(1, Number(args.repeats));
 const train = checkSet.checks.filter((c) => c.split === "train");
 const heldout = checkSet.checks.filter((c) => c.split === "heldout");
@@ -126,7 +133,7 @@ const fitness = (v) =>
     1e6;
 
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-const outFile = `lab/runs/${checkSet.site}.evolve.${fileSafe(args.target)}.${stamp}.json`;
+const outFile = `lab/runs/${checkSet.site}.evolve${args.descriptions ? "-desc" : ""}.${fileSafe(args.target)}.${stamp}.json`;
 await mkdir("lab/runs", { recursive: true });
 
 const run = {
@@ -224,6 +231,7 @@ for (let gen = 1; gen <= Number(args.generations); gen++) {
           model: args.mutator,
           provider: providerFor(args.mutator),
           feedback: rejection,
+          descriptions: args.descriptions,
         },
       );
     } catch (err) {
@@ -237,7 +245,10 @@ for (let gen = 1; gen <= Number(args.generations); gen++) {
       });
       break;
     }
-    const applied = applyGenome(parent.config, proposal.genome, { locked });
+    const applied = applyGenome(parent.config, proposal.genome, {
+      locked,
+      writeActions,
+    });
     const validation = applied.config
       ? validateNetwork(new AgentNetwork(applied.config, site.networkName))
           .errors

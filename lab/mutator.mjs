@@ -1,7 +1,12 @@
 // Reflective mutation (GEPA-style): show a model the instructions, the checks that
 // failed with the real answers and tool calls, and ask for edited instruction text.
 // The model only proposes. applyGenome() and the scorer decide.
-import { expand, extractGenome, MAX_INSTRUCTION_CHARS } from "./genome.mjs";
+import {
+  expand,
+  extractGenome,
+  MAX_DESCRIPTION_CHARS,
+  MAX_INSTRUCTION_CHARS,
+} from "./genome.mjs";
 import { modelFetch, waitForModelSlot } from "./site-host.mjs";
 
 const SYSTEM = `You improve the instructions of a website's AI assistant.
@@ -23,15 +28,18 @@ Reply with JSON only: {"rationale": "<one or two sentences>", "agents": {"<agent
  *
  * :param parentConfig: Network JSON of the parent.
  * :param examples: Scored rows ({question, answer, failed[], tools[], pass}).
- * :param opts: {model, provider, temperature, feedback} (feedback: gate errors from the last try)
+ * :param opts: {model, provider, temperature, feedback, descriptions} (feedback: gate
+ *   errors from the last try; descriptions: also offer sub-agent descriptions for edit)
  * :return: {genome, rationale, usage} or throws.
  */
 export async function proposeMutation(
   parentConfig,
   examples,
-  { model, provider, temperature = 0.9, feedback = null },
+  { model, provider, temperature = 0.9, feedback = null, descriptions = false },
 ) {
   const genome = extractGenome(parentConfig);
+  const editDescriptions =
+    descriptions && Object.keys(genome.descriptions).length > 0;
   const lines = [];
   lines.push("## Current agent instructions (with {placeholders})");
   // Header is the bare agent name (the mutator copied "agent x" as the key before),
@@ -43,6 +51,13 @@ export async function proposeMutation(
   lines.push("## Current replacement strings");
   for (const [key, text] of Object.entries(genome.strings))
     lines.push(`### ${key}\n${text.trim()}`);
+  if (editDescriptions) {
+    lines.push(
+      `## Current sub-agent descriptions (the calling agent reads these to decide which sub-agent to ask and what it returns; you may edit them under "descriptions", max ${MAX_DESCRIPTION_CHARS} chars each, plain text, no {placeholders})`,
+    );
+    for (const [name, text] of Object.entries(genome.descriptions))
+      lines.push(`### ${name}\n${text}`);
+  }
   lines.push("## Examples");
   for (const ex of examples) {
     lines.push(
@@ -54,12 +69,18 @@ export async function proposeMutation(
       `## Your previous edit was rejected\n${feedback}\nPropose a new edit that fixes this. If an agent was too long, cut words from it.`,
     );
   const prompt = lines.join("\n");
+  const system = editDescriptions
+    ? SYSTEM.replace(
+        '"strings": {"<key>": "<full new text>"}}',
+        '"strings": {"<key>": "<full new text>"}, "descriptions": {"<sub-agent name>": "<full new description>"}}',
+      )
+    : SYSTEM;
   let resp;
   // Free Flash-Lite often answers 503 "high demand"; wait and try again.
   for (let attempt = 0; ; attempt++) {
     await waitForModelSlot(
       model,
-      Math.ceil((SYSTEM.length + prompt.length) / 3),
+      Math.ceil((system.length + prompt.length) / 3),
     );
     resp = await modelFetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
@@ -69,7 +90,7 @@ export async function proposeMutation(
         temperature,
         response_format: { type: "json_object" },
         messages: [
-          { role: "system", content: SYSTEM },
+          { role: "system", content: system },
           { role: "user", content: prompt },
         ],
       }),
@@ -94,6 +115,9 @@ export async function proposeMutation(
         ]),
       ),
       strings: parsed.strings || {},
+      ...(editDescriptions && parsed.descriptions
+        ? { descriptions: parsed.descriptions }
+        : {}),
     },
     rationale: parsed.rationale || "",
     usage: json.usage || null,
