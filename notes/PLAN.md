@@ -179,7 +179,7 @@ Testing matrix: Playwright projects for Chromium, Firefox, WebKit, Pixel 7 and i
 
 ## 7. Shared tools for the community (Potential Impact bonus)
 
-1. **`petri` CLI and npm package**: `npx petri score <network URL>` prints accuracy, cost and injection scores. Also a GitHub Action that scores a site's network on every PR.
+1. **`petri` CLI**: `pnpm petri inspect/score <site URL>` from a clone prints instruction size, risks and pass rates. Not published to npm (dropped 2026-12-10: no npm account). Also a GitHub Action that scores a site's network on every PR.
 2. **`evals` field proposal for `agent-manifest.json`**: sites publish their own check set, so anyone can test them. Posted as a Discussion in the challenge repo (unknown manifest fields are allowed).
 3. **`connectors.js`**: drop-in model connector for any site using the reference runtime (any provider, local, in-browser). Offered as a PR upstream.
 4. **Free-default proxy template**: the repo ships none. A Vercel route handler that chains free providers with per-IP caps, so any site can offer a no-key default at $0.
@@ -211,7 +211,7 @@ Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The
 | E. Petri as an agentic site | Own network, bridge, free model, discovery | Network + 4 bridge reads for every site, free model `/api/llm`, WebMCP, A2A card, `llms.txt`, `build_network --check` and `check_partner` pass, challenge-list PR merged (agentic-web #133), NANDA Index listing (`petri-agents`, personal entry, active 2026-12-10, card check valid) | Nothing |
 | F. Website | Pages, look, readability | Bench, site reports, Lab, Arena, Method, Ask, 404; favicon, OG image, JSON-LD, sitemap, nav state, icons. Copy reads counts and ranges from `bench.json` | Nothing |
 | G. Quality | Accessibility and browsers | 98 Playwright + axe tests on 5 browsers, CI green | Manual screen-reader pass (NVDA or VoiceOver) |
-| H. Shared tools | CLI, Action, docs | `pnpm petri inspect/score`, GitHub Action (`action/`), CI runs it on the live site | Publish the CLI to npm |
+| H. Shared tools | CLI, Action, docs | `pnpm petri inspect/score`, GitHub Action (`action/`), CI runs it on the live site | Nothing (npm publish dropped 2026-12-10) |
 | I. Proof of method | Measurable gains | Recalled? train 0.88 to 0.98, prompt -21%, held-out flat. Skyline Air held-out 0.81 to 0.86 (stable on repeat), train 0.79 to 0.92. Bounty Desk, Rayo, Holovessel: no gain | GEPA comparison (optional) |
 | J. Submission | Package it | README, repo public (2026-12-01) | Devpost text, screenshots, demo video (last, on hold until the user says) |
 
@@ -251,7 +251,7 @@ Gemini free pools on our account (per model, so each model has its own quota):
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
-- 2026-12-10: Petri listed in the NANDA Index as `petri-agents` (personal entry, no domain check needed; A2A card passed the index's card check). Manual Mac/iPhone pass dropped (no devices).
+- 2026-12-10: Petri listed in the NANDA Index as `petri-agents` (personal entry, no domain check needed; A2A card passed the index's card check). Manual Mac/iPhone pass dropped (no devices). npm publish of the CLI dropped (no npm account); the CLI runs from a clone and through the GitHub Action.
 - 2026-12-02 (evening): pivot to the audit framing (section 8). Audit report grouped into prompt injection, talking to other agents (agent card, partners reachable, CORS) and small-model fit, each with a verdict; home, audit page, README, llms.txt, agent card and Petri's own guide rewritten to match. Experiment 3 done: no gain from result shaping; safety-sentence gate added.
 - 2026-12-02 (later): live Check page and `/api/check` (static check of any agentic site, safe fetch: https only, public addresses only, size and time caps, rate limits); `check_site` added as Petri's fifth read action.
 - 2026-12-02: Gemma 26B baselines for Skyline Air and Rayo on the bench; Holovessel too big for Gemma free tier; Skyline `flex` check fixed.
