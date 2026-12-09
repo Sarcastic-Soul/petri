@@ -175,7 +175,7 @@ Target WCAG 2.2 AA (EN 301 549 v4.1.1, European Accessibility Act).
 - Reduced motion respected; targets at least 24 px; visible focus.
 - Testing: axe-core with `wcag22aa` tags in Playwright on every page, Lighthouse, pa11y-ci, a manual pass with a screen reader (NVDA or VoiceOver) in week 5.
 
-Testing matrix: Playwright projects for Chromium, Firefox, WebKit, Pixel 7 and iPhone 15 emulation; 3 loopback host names to test real cross-site behavior. Playwright WebKit is not real Safari, so do a manual pass on a real Mac and iPhone before recording.
+Testing matrix: Playwright projects for Chromium, Firefox, WebKit, Pixel 7 and iPhone 15 emulation; 3 loopback host names to test real cross-site behavior. Playwright WebKit is not real Safari. The manual pass on a real Mac and iPhone is skipped (no devices; decided 2026-12-10).
 
 ## 7. Shared tools for the community (Potential Impact bonus)
 
@@ -208,7 +208,7 @@ Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The
 | B. Tuning engine | Evolution of instruction text, gates, held-out split | Evolution, `validateNetwork` gate, held-out split, temperature 0, `--repeats`, `--lock`, `--network`, quota stop, mutator retry | Check generator from site pages (checks are hand-written) |
 | C. Bench | Real public sites, baselines on 3 models, evolve runs | 7 sites on the website: Recalled?, Kasirku, Guesthouse example, Skyline Air, Bounty Desk, Rayo, Holovessel. Granite 3B and Flash-Lite baselines on all; Gemma 26B on 6 (Holovessel prompts are over its free-tier token limit). Evolve on all 7 | Nothing |
 | D. Safety | Arena, output guards, guard replay | Arena page, `output_guards` in the runtime (on for Petri), replay over 1,930 answers from 7 sites (42 + 4 fixed, 0 broke), proposal posted (agentic-web discussion #134) | Attacker co-evolution (optional) |
-| E. Petri as an agentic site | Own network, bridge, free model, discovery | Network + 4 bridge reads for every site, free model `/api/llm`, WebMCP, A2A card, `llms.txt`, `build_network --check` and `check_partner` pass, challenge-list PR merged (agentic-web #133) | NANDA Index listing (needs the user's email account at nandaindex.org) |
+| E. Petri as an agentic site | Own network, bridge, free model, discovery | Network + 4 bridge reads for every site, free model `/api/llm`, WebMCP, A2A card, `llms.txt`, `build_network --check` and `check_partner` pass, challenge-list PR merged (agentic-web #133), NANDA Index listing (`petri-agents`, personal entry, active 2026-12-10, card check valid) | Nothing |
 | F. Website | Pages, look, readability | Bench, site reports, Lab, Arena, Method, Ask, 404; favicon, OG image, JSON-LD, sitemap, nav state, icons. Copy reads counts and ranges from `bench.json` | Nothing |
 | G. Quality | Accessibility and browsers | 98 Playwright + axe tests on 5 browsers, CI green | Manual screen-reader pass (NVDA or VoiceOver) |
 | H. Shared tools | CLI, Action, docs | `pnpm petri inspect/score`, GitHub Action (`action/`), CI runs it on the live site | Publish the CLI to npm |
@@ -251,6 +251,7 @@ Gemini free pools on our account (per model, so each model has its own quota):
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
 
+- 2026-12-10: Petri listed in the NANDA Index as `petri-agents` (personal entry, no domain check needed; A2A card passed the index's card check). Manual Mac/iPhone pass dropped (no devices).
 - 2026-12-02 (evening): pivot to the audit framing (section 8). Audit report grouped into prompt injection, talking to other agents (agent card, partners reachable, CORS) and small-model fit, each with a verdict; home, audit page, README, llms.txt, agent card and Petri's own guide rewritten to match. Experiment 3 done: no gain from result shaping; safety-sentence gate added.
 - 2026-12-02 (later): live Check page and `/api/check` (static check of any agentic site, safe fetch: https only, public addresses only, size and time caps, rate limits); `check_site` added as Petri's fifth read action.
 - 2026-12-02: Gemma 26B baselines for Skyline Air and Rayo on the bench; Holovessel too big for Gemma free tier; Skyline `flex` check fixed.
