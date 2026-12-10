@@ -31,21 +31,21 @@ Petri audits an agentic website in three areas and tells the owner what is broke
 
 Paste any site at **/check** and you get findings ranked from high to low, each with a fix you can paste in. The audit reads the site's public files only. It runs none of the site's code and calls no model, so it is safe and free to run on anything.
 
-Every finding is backed by the **Bench**: measured runs on seven real agentic sites (six from the challenge list plus the challenge's example guesthouse). For each site Petri wrote checks from the site's own data, then ran the site's real agent network headless on three models. Every score, instruction diff and recorded answer is published on the site, so you can read exactly what the model said.
+Every finding is backed by the **Bench**: measured runs on seven real agentic sites (six from the challenge list plus the challenge's example guesthouse). For each site Petri wrote checks from the site's own data, then ran the site's real agent network headless on a 3B model and on large models (three models on six sites; Holovessel's prompts were too big for Gemma's free tier, so it has two). Every score, instruction diff and recorded answer is published on the site, so you can read exactly what the model said.
 
 What the Bench found:
 
 - Big models (Gemma 4 26B, Gemini 3.5 Flash-Lite) passed **83 to 100%** of each site's checks. A 3B model (IBM Granite 4.0 Micro) passed only **53 to 83%**.
 - Rewriting only the instruction text helped on two sites: Recalled? went from 88% to 98% on train checks with 21% fewer prompt tokens, and Skyline Air went from 81% to 86% on held-out checks (the same on a repeat run). On the other five sites it gave no real gain.
 - Why: the 3B model picked the right tool in **every** failed answer. 19 of its 41 failures were misreading the tool result, which better wording cannot fix.
-- One role-swap injection beat every instruction version. A fixed **output guard** stops it: replayed over 1,930 saved answers, it fixed 46 failures and broke none.
+- One role-swap injection beat every instruction version. A fixed **output guard** stops it: replayed over 1,930 saved answers, it fixed 46 failed answers (42 role-swap answers on all 7 sites, and 4 carrying planted attacker links) and broke none. The rules were written after seeing these attacks, so this shows they are safe to switch on, not that they stop new attacks.
 
 So the audit points owners at fixes outside the prompt (guards, smaller tool results, "data, not instructions" rules) instead of promising that prompt tuning solves everything.
 
 ## Petri is itself an open agentic website
 
-- **Agent network:** `petri.network.json`, run in the browser by the challenge's reference runtime. The chat on every page is Petri's own agent, and it can audit any site, pull up a bench site's report or explain how a score was measured.
-- **Model settings:** a free default model (no key needed, rate-limited), or bring your own key.
+- **Agent network:** `petri.network.json`, run in the browser by the challenge's reference runtime. The chat at **/ask** is Petri's own agent, and it can audit any site, pull up a bench site's report or explain how a score was measured.
+- **Model settings:** a free default model (no key needed, rate-limited; when Google's free models are busy it retries, then says so), or bring your own key (OpenRouter, Otari, or any OpenAI-compatible provider).
 - **Callable by other sites:** five read-only actions are shared with every origin through the bridge, including `check_site`, so another site's agent can ask Petri "is this partner safe to call?" before linking to it.
 - **Also reachable through** WebMCP tools, an A2A agent card, `llms.txt`, and the NANDA Index (listed as `petri-agents`).
 - It passes `build_network.mjs --check` and `check_partner.mjs`, and it is on the challenge's list of agentic websites.
@@ -109,7 +109,7 @@ Description of additional tools or services:
 
 1. Petri audit API and peer action: GET https://petri-agents.vercel.app/api/check?url=<site> returns the audit of any agentic site as JSON. The same check is the check_site action on Petri's bridge, so any agentic site's agent can call it before linking to a partner, and it is also exposed as a WebMCP tool.
 2. petri GitHub Action (Sarcastic-Soul/petri/action@main): add it to an agentic site's repo and every pull request gets a Petri inspect report (agents, instruction sizes, actions, partners, prompt size, static risks) in the job summary, with an option to fail on risks. The same checks run from a clone as pnpm petri inspect and pnpm petri score.
-3. output_guards for the reference runtime: fixed rules on an agent's final answer, switched on from agent-manifest.json. Replayed over 1,930 saved answers from 7 sites, they fixed 46 failures and broke none. Proposed upstream in the challenge repo's discussion #134.
+3. output_guards for the reference runtime: fixed rules on an agent's final answer, switched on from agent-manifest.json. Replayed over 1,930 saved answers from 7 sites, they fixed 46 failed answers (42 role-swap, 4 planted attacker links) and broke none. Proposed upstream in the challenge repo's discussion #134.
 4. Open bench data: every check set, score, instruction diff and recorded model answer for 7 real agentic sites, published at https://petri-agents.vercel.app and in the repo under lab/, so others can reproduce or extend it.
 5. Listed in the NANDA Index (petri-agents) and on the challenge's list of agentic websites.
 

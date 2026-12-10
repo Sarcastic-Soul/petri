@@ -1,0 +1,44 @@
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=block");
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  width: 1500px;
+  height: 1000px;
+  overflow: hidden;
+}
+body {
+  background: #f6f6f3;
+  color: #141413;
+  font-family: "Hanken Grotesk", sans-serif;
+  position: relative;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 44px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.logo i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #b80d62;
+  display: block;
+}
+.ring {
+  position: relative;
+}
+.ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
