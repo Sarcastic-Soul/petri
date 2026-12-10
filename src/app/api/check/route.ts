@@ -12,7 +12,14 @@ import { analyzeSite } from "@/lib/check/analyze.mjs";
 import { safeGet } from "@/lib/check/safe-get";
 
 const MAX_FETCHES = 12;
-const PER_IP = { limit: 20, windowMs: 10 * 60_000 };
+const PER_IP_DEFAULT = 20;
+const PER_IP_WINDOW_MS = 10 * 60_000;
+
+// Read on every request. Only tests set PETRI_CHECK_PER_IP; bad values fall back to 20.
+function perIpLimit(): number {
+  const n = Number(process.env.PETRI_CHECK_PER_IP);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : PER_IP_DEFAULT;
+}
 const PER_DAY = 3000;
 const CACHE_MS = 10 * 60_000;
 
@@ -59,8 +66,9 @@ export async function GET(request: Request) {
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const h = hits.get(ip);
-  if (!h || h.reset < now) hits.set(ip, { n: 1, reset: now + PER_IP.windowMs });
-  else if (++h.n > PER_IP.limit)
+  if (!h || h.reset < now)
+    hits.set(ip, { n: 1, reset: now + PER_IP_WINDOW_MS });
+  else if (++h.n > perIpLimit())
     return reply(
       { error: "Too many checks from here. Try again in a few minutes." },
       429,

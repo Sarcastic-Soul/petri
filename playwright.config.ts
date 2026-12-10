@@ -25,5 +25,10 @@ export default defineConfig({
         url: BASE,
         reuseExistingServer: true,
         timeout: 60_000,
+        // Every browser project calls /api/check from one IP; lift the per-IP limit.
+        env: { ...process.env, PETRI_CHECK_PER_IP: "1000" } as Record<
+          string,
+          string
+        >,
       },
 });

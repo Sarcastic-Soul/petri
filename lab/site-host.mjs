@@ -13,16 +13,20 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DOMParser, parseHTML } from "linkedom";
+import { lockProcess } from "./lockdown.mjs";
 import { cachePath, guardedGet } from "./mirror.mjs";
+import { restrictLocalSite } from "./remote-modules.mjs";
 
 const realFetch = globalThis.fetch;
 
 /**
  * Model API keys, taken out of process.env before any site code loads so a site
- * module cannot read them. Only modelFetch adds them to a request.
+ * module cannot read them. Only modelFetch adds them to a request. Also closes the
+ * in-process ways to reach built-in modules (see lab/lockdown.mjs).
  */
 const KEYS = {};
 export function takeSecrets() {
+  lockProcess();
   if (process.env.GEMINI_API_KEY) {
     KEYS["generativelanguage.googleapis.com"] = process.env.GEMINI_API_KEY;
     delete process.env.GEMINI_API_KEY;
@@ -587,5 +591,6 @@ function patchFormControls(window) {
  * :param rel: Path inside the folder.
  */
 export function importSite(siteDir, rel) {
+  restrictLocalSite(siteDir);
   return import(pathToFileURL(path.join(siteDir, rel)).href);
 }

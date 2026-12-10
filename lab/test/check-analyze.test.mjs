@@ -91,7 +91,7 @@ test("actionsFromSource reads names and effects without running the code", () =>
   );
 });
 
-test("a site with no guards gets the high finding and a paste-ready fix", async () => {
+test("a site with no guards gets the medium finding and a paste-ready fix", async () => {
   const { get } = site(shop());
   const r = await analyzeSite(`${BASE}deep/page.html`, get);
   assert.equal(r.error, undefined);
@@ -104,6 +104,14 @@ test("a site with no guards gets the high finding and a paste-ready fix", async 
   );
   const ids = r.findings.map((f) => f.id);
   assert.ok(ids.includes("no-guards"));
+  const guardFinding = r.findings.find((f) => f.id === "no-guards");
+  assert.equal(guardFinding.level, "medium");
+  assert.match(guardFinding.why, /proposed extension/);
+  assert.match(
+    guardFinding.why,
+    /petri-agents\.vercel\.app\/runtime\/output-guards\.js/,
+  );
+  assert.match(guardFinding.why, /agentic-web\/discussions\/134/);
   assert.ok(ids.includes("write-actions"));
   assert.ok(
     !ids.includes("no-data-rule"),
