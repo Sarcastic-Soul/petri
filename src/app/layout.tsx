@@ -120,11 +120,11 @@ const JSON_LD = {
       name: "Petri",
       url: "https://petri-agents.vercel.app/",
       description:
-        "Tests public agentic websites on a 3B model, tunes their instruction text, and publishes every score, diff and answer.",
+        "Audits agentic websites for prompt injection, agent-to-agent calls and small-model fit, backed by measured runs on real sites. Every score and answer is published.",
     },
     {
       "@type": "Dataset",
-      name: "Petri bench: agentic websites on small models",
+      name: "Petri bench: real agentic websites on small and large models",
       url: "https://petri-agents.vercel.app/",
       license: "https://opensource.org/license/mit",
       distribution: {

@@ -12,7 +12,8 @@ export type SwitchSite = {
 
 /**
  * The live thing on the home page: flip between the large and the small model and
- * watch the same sites' published agents pass or fail their own checks.
+ * watch the same sites' published agents pass or fail their own checks. Each ring
+ * is the share of one site's own checks that its agent passed.
  */
 export function ModelSwitch({
   sites,
@@ -29,8 +30,8 @@ export function ModelSwitch({
   return (
     <div>
       <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
-        <legend className="small mb-3 muted">
-          Same published agents, same checks. Pick the model:
+        <legend className="mb-3 font-medium">
+          Which model runs the agents?
         </legend>
         <div
           className="inline-flex rounded-full p-1"
@@ -61,7 +62,12 @@ export function ModelSwitch({
           ))}
         </div>
       </fieldset>
-      <div className="mt-8 flex flex-wrap gap-6" aria-live="polite">
+      <p className="small muted mt-4 max-w-[46ch]">
+        {isSmall
+          ? `${smallName} is small enough to run in a visitor's browser or on a free tier.`
+          : `${largeName} is the kind of model most sites test on.`}
+      </p>
+      <div className="mt-6 flex flex-wrap gap-6" aria-live="polite">
         {sites.map((s) => (
           <Dish
             key={s.key}
@@ -72,6 +78,10 @@ export function ModelSwitch({
           />
         ))}
       </div>
+      <p className="small mt-6 max-w-[46ch]">
+        Share of each site&apos;s checks passed. Same agents, same checks, only
+        the model changes.
+      </p>
     </div>
   );
 }

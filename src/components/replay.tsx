@@ -127,13 +127,15 @@ export function Replay(props: Props) {
         ref={logRef}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
         tabIndex={0}
-        className="mt-6 h-[52svh] space-y-1 overflow-auto p-4 text-[var(--step-body)]"
+        className="mt-6 h-[52svh] space-y-1 overflow-auto p-4 text-[var(--step-body)] max-md:h-auto max-md:max-h-[52svh] max-md:min-h-28"
         style={{ background: "var(--ink)", color: "var(--bg)" }}
         aria-label="Replay log"
       >
         {done.length === 0 && (
           <li className="small" style={{ color: "#d6d6cf" }}>
-            Press Replay to step through the recorded run.
+            Press &ldquo;Replay the run&rdquo; to watch {props.siteName}&apos;s
+            published answers appear one check at a time, then each tuning
+            generation, then the tuned answers. {steps.length} steps.
           </li>
         )}
         {done.map((s, k) => (

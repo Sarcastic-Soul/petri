@@ -129,3 +129,36 @@ test("site check form shows an error for a bad address", async ({ page }) => {
   await expect(page.getByText("Only public sites.")).toBeVisible();
   expect(page.url()).toContain("/check?url=");
 });
+
+test("home explains the rings and the audit form goes to /check", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByText("Share of each site's checks passed.").first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "How the audit works" }),
+  ).toBeVisible();
+  await page.getByLabel("Site address").fill("https://localhost/");
+  await page
+    .getByRole("button", { name: /Audit a site/ })
+    .first()
+    .click();
+  await page.waitForURL(/\/check\?url=/);
+  await expect(page.getByLabel("Site address")).toHaveValue(
+    "https://localhost/",
+  );
+});
+
+test("check page offers a failing example from the bench", async ({ page }) => {
+  await page.goto("/check");
+  await expect(
+    page.getByRole("button", { name: /See a failing example/ }),
+  ).toBeVisible();
+});
+
+test("ask page counts the five shared reads", async ({ page }) => {
+  await page.goto("/ask");
+  await expect(page.getByText("shares five reads")).toBeVisible();
+});

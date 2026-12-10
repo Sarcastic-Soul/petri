@@ -10,7 +10,8 @@ export default function Ask() {
         <h1 className="display h-hero reveal">Ask Petri</h1>
         <p className="lead mt-6 reveal reveal-2">
           Petri's own agent network answers from the same results this site
-          shows. Other agentic sites can call it too.
+          shows, and can audit any agentic site for you. Other agentic sites can
+          call it too.
         </p>
       </section>
       <div className="wrap grid gap-12 md:grid-cols-12">
@@ -22,9 +23,9 @@ export default function Ask() {
             For other agent sites
           </h2>
           <p>
-            Add Petri's network as a partner tool. Its bridge shares four reads
-            with every site: the bench, a site report, one check, and the
-            method.
+            Add Petri's network as a partner tool. Its bridge shares five reads
+            with every site: the bench, a site report, one check, the method,
+            and an audit of any agentic site (check_site).
           </p>
           <pre
             // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard

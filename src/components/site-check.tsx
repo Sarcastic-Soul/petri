@@ -210,6 +210,10 @@ export function SiteCheck({ sites }: { sites: BenchRef[] }) {
     if (q) run(q);
   }, [run]);
 
+  // The bench site the small model did worst on: a report with findings to read.
+  const failing = sites
+    .filter((x) => x.smallPass != null)
+    .sort((x, y) => (x.smallPass ?? 1) - (y.smallPass ?? 1))[0];
   const r = state.kind === "done" ? state.report : null;
   const onBench = r ? matchBench(r, sites) : undefined;
   const order = { high: 0, medium: 1, low: 2 };
@@ -249,20 +253,40 @@ export function SiteCheck({ sites }: { sites: BenchRef[] }) {
           <ArrowRight aria-hidden size={20} />
         </button>
       </form>
-      <p className="small mt-4">
-        <span className="muted">Try one from the bench: </span>
-        {sites.slice(0, 5).map((s, i) => (
-          <span key={s.key}>
-            {i > 0 && <span className="muted"> · </span>}
-            <button
-              type="button"
-              className="link inline-flex min-h-11 items-center"
-              onClick={() => run(s.url)}
-            >
-              {s.name}
-            </button>
+      {failing && (
+        <p className="mt-4">
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium"
+            style={{ background: "var(--surface)" }}
+            onClick={() => run(failing.url)}
+          >
+            <WarningCircle aria-hidden size={20} />
+            See a failing example: {failing.name}
+          </button>
+          <span className="small muted ml-3">
+            {failing.smallName} passed{" "}
+            {Math.round((failing.smallPass ?? 0) * 100)}% of its checks.
           </span>
-        ))}
+        </p>
+      )}
+      <p className="small mt-2">
+        <span className="muted">Or try another from the bench: </span>
+        {sites
+          .filter((x) => x.key !== failing?.key)
+          .slice(0, 4)
+          .map((s, i) => (
+            <span key={s.key}>
+              {i > 0 && <span className="muted"> · </span>}
+              <button
+                type="button"
+                className="link inline-flex min-h-11 items-center"
+                onClick={() => run(s.url)}
+              >
+                {s.name}
+              </button>
+            </span>
+          ))}
       </p>
 
       <div

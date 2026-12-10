@@ -2,12 +2,13 @@ import { ImageResponse } from "next/og";
 import { bench, small } from "@/lib/bench";
 
 export const alt =
-  "Petri: small models, real sites. Pass rates of three agentic websites on a 3B model.";
+  "Petri: does your agent hold up? Audits agentic websites for prompt injection, agent-to-agent calls and small-model fit. Pass rates of three real sites on a 3B model.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function Image() {
   const sites = bench.sites.slice(0, 3);
+  const smallName = bench.sites[0].evolve.targetName;
   return new ImageResponse(
     <div
       style={{
@@ -43,17 +44,17 @@ export default function Image() {
           style={{
             display: "flex",
             flexDirection: "column",
-            fontSize: 96,
+            fontSize: 84,
             lineHeight: 0.95,
             letterSpacing: -4,
           }}
         >
-          <div>Small models,</div>
-          <div>real sites.</div>
+          <div>Does your</div>
+          <div>agent hold up?</div>
         </div>
         <div style={{ fontSize: 28, lineHeight: 1.3, color: "#3a3a36" }}>
-          Agentic websites tested on a 3B model, tuned, and published with every
-          score, diff and answer.
+          Audits agentic websites for prompt injection, agent-to-agent calls and
+          small-model fit.
         </div>
       </div>
       <div
@@ -61,10 +62,13 @@ export default function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          gap: 28,
+          gap: 22,
           marginLeft: 56,
         }}
       >
+        <div style={{ fontSize: 24, color: "#3a3a36", width: 330 }}>
+          {`Checks passed on ${smallName}, real sites:`}
+        </div>
         {sites.map((s) => {
           const v = small(s)?.passRate ?? 0;
           return (
@@ -73,8 +77,8 @@ export default function Image() {
               style={{ display: "flex", alignItems: "center", gap: 22 }}
             >
               <svg
-                width="120"
-                height="120"
+                width="104"
+                height="104"
                 viewBox="0 0 100 100"
                 aria-hidden="true"
               >
@@ -100,7 +104,7 @@ export default function Image() {
               </svg>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <div style={{ fontSize: 44 }}>{`${Math.round(v * 100)}%`}</div>
-                <div style={{ fontSize: 26, width: 260 }}>{s.name}</div>
+                <div style={{ fontSize: 26, width: 230 }}>{s.name}</div>
               </div>
             </div>
           );

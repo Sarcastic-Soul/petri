@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Replay } from "@/components/replay";
-import { bench, best, pct, published } from "@/lib/bench";
+import { bench, best, pct, published, verdict } from "@/lib/bench";
 
 export const metadata: Metadata = { title: "Lab" };
 
 export default function Lab() {
   const s = bench.sites.find((x) => x.key === "recall_check") ?? bench.sites[0];
+  const gained = bench.sites.filter(
+    (x) =>
+      verdict(published(x).train, best(x).train) === "better" ||
+      verdict(published(x).heldout, best(x).heldout) === "better",
+  ).length;
   return (
     <>
       <section className="wrap pt-10 pb-10 md:pt-16">
         <h1 className="display h-hero reveal">The Lab</h1>
         <p className="lead mt-6 reveal reveal-2">
-          Replay a recorded tuning run step by step. Nothing here calls a model.
+          What we tried before Petri became an audit: let a second model rewrite
+          a site&apos;s instructions, then test the result. It beat the noise on{" "}
+          {gained} of {bench.sites.length} sites. Replay a recorded run below.
+          Live runs are not open; nothing here calls a model.
         </p>
       </section>
 
@@ -39,6 +47,10 @@ export default function Lab() {
         <h2 id="runs-h" className="h-sec rise">
           All recorded runs
         </h2>
+        <p className="mt-4 max-w-[60ch]">
+          One tuning run per bench site. Look for the held-out score: a gain on
+          train checks alone does not count.
+        </p>
         <ul className="mt-10 space-y-3">
           {bench.sites.map((x) => (
             <li
@@ -66,13 +78,17 @@ export default function Lab() {
       <section aria-labelledby="run-h" className="wrap pt-[var(--gap-section)]">
         <div className="grid gap-10 md:grid-cols-12">
           <h2 id="run-h" className="h-sec md:col-span-5">
-            Run it on your site
+            Run it on your own machine
           </h2>
           <div className="min-w-0 space-y-4 md:col-span-6 md:col-start-7">
             <p>
-              Live runs from this page are not open yet: they spend free-tier
-              quota that judges and visitors share. The lab runs from the
-              repository today:
+              Live runs from this page are not open. They would spend free-tier
+              quota that every visitor shares. For a quick look at your site,
+              use the{" "}
+              <Link className="link" href="/check">
+                audit
+              </Link>
+              . The tuning lab runs from the repository:
             </p>
             <pre
               // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard

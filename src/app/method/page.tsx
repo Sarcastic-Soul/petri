@@ -48,8 +48,8 @@ export default function Method() {
       <section className="wrap pt-10 pb-16 md:pt-16">
         <h1 className="display h-hero reveal">How Petri measures</h1>
         <p className="lead mt-6 reveal reveal-2">
-          The model proposes, code decides. Every claim on this site follows
-          from these six rules.
+          Code decides every score; no model judges. Every claim on this site
+          follows from these seven answers.
         </p>
       </section>
       <section aria-label="Questions" className="wrap">

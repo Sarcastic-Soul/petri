@@ -99,7 +99,7 @@ export default async function SiteReport(props: PageProps<"/sites/[key]">) {
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <h2 id="evolve-h" className="h-sec rise">
-              The tuning run
+              What tuning did here
             </h2>
             <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 tnum">
               <dt className="small muted">Train</dt>

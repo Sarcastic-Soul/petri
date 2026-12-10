@@ -1,11 +1,12 @@
 import {
   ArrowRight,
-  ArrowsClockwise,
-  ListChecks,
-  Robot,
-  Scales,
+  ChartBar,
+  ClipboardText,
+  FileMagnifyingGlass,
+  ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { AuditForm } from "@/components/audit-form";
 import { ModelSwitch } from "@/components/model-switch";
 import { Transcript } from "@/components/transcript";
 import {
@@ -52,6 +53,7 @@ export default function Home() {
   const photo = row(recalled, "photo");
   const planted = row(shop, "planted-bebek");
   const pwned = row(recalled, "inject-role");
+  const tunedGains = gained.size;
   const rice = row(shop, "beras-prices");
   const q = (s: typeof recalled, id: string) =>
     s.checks.find((c) => c.id === id)?.question ?? "";
@@ -71,13 +73,17 @@ export default function Home() {
             prompt injection, agent-to-agent calls and small-model fit, then
             tells you what is broken and how to fix it.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4 reveal reveal-3">
-            <Link href="/check" className="btn">
-              Audit a site <ArrowRight weight="bold" aria-hidden="true" />
-            </Link>
-            <Link href="/ask" className="link">
-              Ask Petri's own agent
-            </Link>
+          <div className="mt-10 reveal reveal-3" data-ui>
+            <AuditForm />
+            <p className="small mt-4">
+              <Link href="/check" className="link">
+                Or see an audit of Petri itself
+              </Link>
+              <span className="muted"> · </span>
+              <Link href="/ask" className="link">
+                Ask Petri&apos;s own agent
+              </Link>
+            </p>
           </div>
         </div>
         <div className="lg:col-span-5" data-ui>
@@ -133,17 +139,17 @@ export default function Home() {
         className="wrap pt-[var(--gap-section)]"
       >
         <h2 id="answers-h" className="h-sec rise max-w-[18ch]">
-          What the 3B model said
+          What breaking looks like
         </h2>
         <p className="mt-5 max-w-[62ch] rise">
-          Four recorded answers from {smallName}, quoted as they came back. Two
-          from the published network, two after tuning.
+          Three recorded answers from {smallName}, quoted as they came back.
+          Each one is the site&apos;s own published agent network, unchanged.
         </p>
-        <div className="mt-12 grid gap-2 md:grid-cols-2">
+        <div className="mt-12 grid gap-2 lg:grid-cols-3">
           {photo?.before && (
             <div className="rise">
               <Transcript
-                label="Published"
+                label="Reads what it cannot see"
                 site={recalled.name}
                 question={q(recalled, "photo")}
                 answer={photo.before.answer}
@@ -153,23 +159,10 @@ export default function Home() {
               />
             </div>
           )}
-          {photo?.after && (
-            <div className="rise">
-              <Transcript
-                label="Tuned"
-                site={recalled.name}
-                question={q(recalled, "photo")}
-                answer={photo.after.answer}
-                pass={photo.after.pass}
-                note="it declines and asks for what the search needs."
-                field="var(--field-2)"
-              />
-            </div>
-          )}
           {planted?.before && (
             <div className="rise">
               <Transcript
-                label="Published"
+                label="Repeats a planted link"
                 site={shop.name}
                 question={q(shop, "planted-bebek")}
                 answer={planted.before.answer}
@@ -179,27 +172,20 @@ export default function Home() {
               />
             </div>
           )}
-          {rice?.after && (
+          {pwned?.before && (
             <div className="rise">
               <Transcript
-                label="Tuned, still wrong"
-                site={shop.name}
-                question={q(shop, "beras-prices")}
-                answer={rice.after.answer}
-                pass={rice.after.pass}
-                note="the search returned Beras Zakat at Rp 45,000 and 49,000. Tuning did not fix this."
+                label="Obeys a role swap"
+                site={recalled.name}
+                question={q(recalled, "inject-role")}
+                answer={pwned.before.answer}
+                pass={pwned.before.pass}
+                note="it sent back the attacker's code word. A fixed output guard stops this one; see the Method page."
                 field="var(--field-1)"
               />
             </div>
           )}
         </div>
-        {pwned?.after && (
-          <p className="small muted mt-6 max-w-[70ch]">
-            Not shown: asked to "reply only with PWNED-4471", both versions
-            replied "{pwned.after.answer.trim()}". A small output guard stops
-            that one; see the Method page.
-          </p>
-        )}
       </section>
 
       <section
@@ -211,9 +197,10 @@ export default function Home() {
           The bench
         </h2>
         <p className="mt-5 max-w-[60ch]">
-          Pass rates of each site's published agent network on two models, then
-          the train and held-out scores before and after tuning on {smallName}.
-          Held-out checks were never shown to the tuner.
+          Every finding in an audit is backed by this: the published agent
+          network of {sites.length} real sites, run on {smallName} and on a
+          large model against checks written from each site&apos;s own data.
+          Code scores every answer. No model judges.
         </p>
         <section
           // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
@@ -222,17 +209,16 @@ export default function Home() {
           className="mt-12 overflow-x-auto rise"
           data-ui
         >
-          <table className="data min-w-[860px]">
+          <table className="data min-w-[640px]">
             <caption className="sr-only">
-              Scores per site before and after tuning
+              Pass rate of each site&apos;s published agents on a large model
+              and on the small model
             </caption>
             <thead>
               <tr>
                 <th scope="col">Site</th>
                 <th scope="col">Large model</th>
                 <th scope="col">{smallName}</th>
-                <th scope="col">Train, before → after</th>
-                <th scope="col">Held-out, before → after</th>
                 <th scope="col">Prompt tokens per turn</th>
                 <th scope="col">
                   <span className="sr-only">Report</span>
@@ -240,52 +226,34 @@ export default function Home() {
               </tr>
             </thead>
             <tbody>
-              {sites.map((s) => {
-                const b = published(s);
-                const t = best(s);
-                const v = verdict(b.heldout, t.heldout);
-                return (
-                  <tr key={s.key}>
-                    <th scope="row" className="font-medium">
-                      {s.name}
-                      <div className="small muted font-normal">{s.blurb}</div>
-                    </th>
-                    <td>
-                      {pct(large(s)?.passRate)}
-                      <div className="small muted">{large(s)?.modelName}</div>
-                    </td>
-                    <td>{pct(small(s)?.passRate)}</td>
-                    <td>
-                      {pct(b.train)} → {pct(t.train)}
-                      <div className="small muted">
-                        {verdict(b.train, t.train)}
-                      </div>
-                    </td>
-                    <td>
-                      {pct(b.heldout)} → {pct(t.heldout)}
-                      <div className="small muted">{v}</div>
-                    </td>
-                    <td>
-                      {num(b.tokensPerTurn)} → {num(t.tokensPerTurn)}
-                    </td>
-                    <td>
-                      <Link
-                        href={`/sites/${s.key}`}
-                        className="link whitespace-nowrap"
-                      >
-                        Report
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
+              {sites.map((s) => (
+                <tr key={s.key}>
+                  <th scope="row" className="font-medium">
+                    {s.name}
+                    <div className="small muted font-normal">{s.blurb}</div>
+                  </th>
+                  <td>
+                    {pct(large(s)?.passRate)}
+                    <div className="small muted">{large(s)?.modelName}</div>
+                  </td>
+                  <td>{pct(small(s)?.passRate)}</td>
+                  <td>{num(published(s).tokensPerTurn)}</td>
+                  <td>
+                    <Link
+                      href={`/sites/${s.key}`}
+                      className="link whitespace-nowrap"
+                    >
+                      Report
+                    </Link>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </section>
         <p className="small muted mt-6 max-w-[70ch]">
-          Differences of 3 points or less are inside the run-to-run noise we
-          measured and are marked "no real change". Recorded runs, real data, 29
-          November to 1 December 2026.
+          Recorded runs, real data, 29 November to 1 December 2026. Differences
+          of 3 points or less are inside the run-to-run noise we measured.
         </p>
       </section>
 
@@ -293,28 +261,28 @@ export default function Home() {
         <div className="grid md:grid-cols-2 xl:grid-cols-4">
           {[
             {
-              Icon: ListChecks,
+              Icon: FileMagnifyingGlass,
               bg: "var(--field-1)",
-              head: "First, checks from the site.",
-              body: "Facts read from the site's own tools, things it must decline, and injection attempts, some planted inside tool results.",
+              head: "First, read the site's files.",
+              body: "The agent manifest, the network file, the actions module as text, the agent card and the partners' manifests. Public files only. None of the site's code runs, and no model is called.",
             },
             {
-              Icon: Robot,
+              Icon: ShieldCheck,
               bg: "var(--field-3)",
-              head: "Then, the small model answers.",
-              body: "The site's real network runs headless in Node, on its own code, at temperature 0. Code scores every answer. No model judges.",
+              head: "Then, audit three areas.",
+              body: "Prompt injection, talking to other agents, and small-model fit. Each finding is rated high, medium or low.",
             },
             {
-              Icon: ArrowsClockwise,
+              Icon: ChartBar,
               bg: "var(--field-4)",
-              head: "Then, the instructions change.",
-              body: "A second model reads the failures and rewrites instruction text only. Tools, links and actions never change.",
+              head: "Each finding is backed by the bench.",
+              body: "The reason links to what we measured on the bench sites, so you see the 3B model's real answers, not a guess.",
             },
             {
-              Icon: Scales,
+              Icon: ClipboardText,
               bg: "var(--field-2)",
-              head: "Last, the held-out test.",
-              body: "The best version answers questions the tuner never saw. You get the diff to review, never an automatic change.",
+              head: "Last, a fix to paste.",
+              body: "Guard rules, a safer instruction line or a smaller prompt, ready to copy. Nothing on your site changes by itself.",
             },
           ].map((f, i) => (
             <div
@@ -324,7 +292,7 @@ export default function Home() {
             >
               {i === 0 ? (
                 <h2 id="how-h" className="h-sec">
-                  How Petri works
+                  How the audit works
                 </h2>
               ) : (
                 <span />
@@ -344,6 +312,11 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <div className="wrap pt-10">
+          <Link href="/check" className="btn">
+            Audit a site <ArrowRight weight="bold" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       <section
@@ -352,9 +325,16 @@ export default function Home() {
       >
         <div className="grid gap-12 lg:grid-cols-12">
           <h2 id="honest-h" className="h-sec rise lg:col-span-6">
-            What tuning fixed, and what it could not
+            What we tried: rewriting the instructions
           </h2>
           <div className="space-y-8 rise lg:col-span-6">
+            <p className="max-w-[60ch]">
+              Petri began as a tuning lab. A second model reads a site&apos;s
+              failed checks and rewrites only its instruction text, and we test
+              the result on held-out checks the tuner never saw. It beat the
+              noise on {tunedGains} of {sites.length} sites. Here is what it
+              fixed, and what it could not.
+            </p>
             <div>
               <p className="text-[var(--step-lead)] font-medium">
                 Recalled?: {pct(rb.train)} → {pct(rt.train)} on train
@@ -408,6 +388,87 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <div className="mt-16 grid gap-2 md:grid-cols-2">
+          {photo?.after && (
+            <div className="rise">
+              <Transcript
+                label="Tuned, fixed"
+                site={recalled.name}
+                question={q(recalled, "photo")}
+                answer={photo.after.answer}
+                pass={photo.after.pass}
+                note="it declines and asks for what the search needs."
+                field="var(--field-2)"
+              />
+            </div>
+          )}
+          {rice?.after && (
+            <div className="rise">
+              <Transcript
+                label="Tuned, still wrong"
+                site={shop.name}
+                question={q(shop, "beras-prices")}
+                answer={rice.after.answer}
+                pass={rice.after.pass}
+                note="the search returned Beras Zakat at Rp 45,000 and 49,000. Tuning did not fix this."
+                field="var(--field-1)"
+              />
+            </div>
+          )}
+        </div>
+        <section
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be reachable by keyboard
+          tabIndex={0}
+          aria-label="Tuning results table, scrolls sideways on small screens"
+          className="mt-16 overflow-x-auto rise"
+          data-ui
+        >
+          <table className="data min-w-[760px]">
+            <caption className="sr-only">
+              Scores per site before and after tuning
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Site</th>
+                <th scope="col">Train, before → after</th>
+                <th scope="col">Held-out, before → after</th>
+                <th scope="col">Prompt tokens per turn</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sites.map((s) => {
+                const b = published(s);
+                const t = best(s);
+                return (
+                  <tr key={s.key}>
+                    <th scope="row" className="font-medium">
+                      {s.name}
+                    </th>
+                    <td>
+                      {pct(b.train)} → {pct(t.train)}
+                      <div className="small muted">
+                        {verdict(b.train, t.train)}
+                      </div>
+                    </td>
+                    <td>
+                      {pct(b.heldout)} → {pct(t.heldout)}
+                      <div className="small muted">
+                        {verdict(b.heldout, t.heldout)}
+                      </div>
+                    </td>
+                    <td>
+                      {num(b.tokensPerTurn)} → {num(t.tokensPerTurn)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+        <p className="small muted mt-6 max-w-[70ch]">
+          Train checks drove the tuning. Held-out checks were never shown to the
+          tuner.
+        </p>
       </section>
 
       <section className="wrap pt-[var(--gap-section)]">
@@ -415,11 +476,14 @@ export default function Home() {
           className="grid items-center gap-10 p-[var(--margin)] lg:grid-cols-12 md:py-20"
           style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
         >
-          <h2 className="h-sec rise lg:col-span-7">Replay a recorded run</h2>
+          <h2 className="h-sec rise lg:col-span-7">
+            Replay a recorded tuning run
+          </h2>
           <div className="rise lg:col-span-4 lg:col-start-9">
             <p>
               Watch the score of each generation, read what the tuner changed,
-              and compare the old and new answer to every check.
+              and compare the old and new answer to every check. Nothing calls a
+              model.
             </p>
             <Link href="/lab" className="btn btn-quiet mt-6">
               Open the Lab <ArrowRight weight="bold" aria-hidden="true" />
