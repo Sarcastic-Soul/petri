@@ -45,7 +45,7 @@ So the audit points owners at fixes outside the prompt (guards, smaller tool res
 ## Petri is itself an open agentic website
 
 - **Agent network:** `petri.network.json`, run in the browser by the challenge's reference runtime. The chat at **/ask** is Petri's own agent, and it can audit any site, pull up a bench site's report or explain how a score was measured.
-- **Model settings:** a free default model (no key needed, rate-limited; when Google's free models are busy it retries, then says so), or bring your own key (OpenRouter, Otari, or any OpenAI-compatible provider).
+- **Model settings:** a free default model (no key needed, rate-limited; when the provider is busy it retries, then asks you to try again in a few moments), or bring your own key (OpenRouter, Otari, or any OpenAI-compatible provider).
 - **Callable by other sites:** five read-only actions are shared with every origin through the bridge, including `check_site`, so another site's agent can ask Petri "is this partner safe to call?" before linking to it.
 - **Also reachable through** WebMCP tools, an A2A agent card, `llms.txt`, and the NANDA Index (listed as `petri-agents`).
 - It passes `build_network.mjs --check` and `check_partner.mjs`, and it is on the challenge's list of agentic websites.

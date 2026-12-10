@@ -52,7 +52,7 @@ function refuse(status: number, text: string, origin: string | null) {
 const NO_FREE_LEFT =
   "Petri's free AI allowance is used up for now. Add your own key in AI model settings below (OpenRouter and Google AI Studio both have free tiers), or browse the recorded results on the Bench and Lab pages.";
 const BUSY =
-  "Google's free models are busy right now. Send your message again in a minute, or add your own key in AI model settings below.";
+  "The AI model provider is getting very high traffic right now. Please try again in a few moments.";
 
 export function OPTIONS(request: Request) {
   return new Response(null, {
