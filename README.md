@@ -2,7 +2,9 @@
 
 Agentic websites are coming: each site with its own agent, called by visitors' models and by other sites' agents. Petri audits one and reports what is broken and how to fix it, in three areas: prompt injection, talking to other agents, and fit for a visitor's small model. Paste a site at https://petri-agents.vercel.app/check (or `GET /api/check?url=`). The findings are backed by measured runs on seven real sites, published with every score and answer. Built for the Open Agentic Web Challenge.
 
-Live: https://petri-agents.vercel.app
+- Live: https://petri-agents.vercel.app
+- Demo video (2 min): https://youtu.be/ulN9oWpeCMU
+- Devpost: https://devpost.com/software/petri-teucp6
 
 ## What it found
 

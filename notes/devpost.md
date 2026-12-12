@@ -91,7 +91,7 @@ next.js, react, typescript, tailwind-css, node.js, vercel, phosphor-icons, linke
 
 ## Video demo link
 
-(YouTube link, after the video is made)
+https://youtu.be/ulN9oWpeCMU
 
 ## Additional info (judges only)
 
