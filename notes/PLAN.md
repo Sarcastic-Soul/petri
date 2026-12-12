@@ -213,7 +213,7 @@ Tracked by stage, not by week. Submission is due Mon 2027-01-11, 8:00 am PT. The
 | G. Quality | Accessibility and browsers | 98 Playwright + axe tests on 5 browsers, CI green | Manual screen-reader pass (NVDA or VoiceOver) |
 | H. Shared tools | CLI, Action, docs | `pnpm petri inspect/score`, GitHub Action (`action/`), CI runs it on the live site | Nothing (npm publish dropped 2026-12-10) |
 | I. Proof of method | Measurable gains | Recalled? train 0.88 to 0.98, prompt -21%, held-out flat. Skyline Air held-out 0.81 to 0.86 (stable on repeat), train 0.79 to 0.92. Bounty Desk, Rayo, Holovessel: no gain | GEPA comparison (optional) |
-| J. Submission | Package it | README, repo public (2026-12-01) | Devpost text, screenshots, demo video (last, on hold until the user says) |
+| J. Submission | Package it | README, repo public (2026-12-01), Devpost text, screenshots, demo video with burned-in captions, submitted 2026-12-12: https://devpost.com/software/petri-teucp6 | Keep the site up and free until 2027-01-18 |
 
 Before any UI work: load the `design-guardrails` skill and follow its pipeline.
 
@@ -250,6 +250,8 @@ Gemini free pools on our account (per model, so each model has its own quota):
 ## 12. Status log
 
 See section 9 for the stage table. Live at https://petri-agents.vercel.app.
+
+- 2026-12-12: submitted on Devpost (https://devpost.com/software/petri-teucp6). Demo video re-rendered with the new white cursor and captions burned in (text from the narration, timed with Whisper on the final video). The site must stay up and free until 2027-01-18; edits are allowed until the deadline, Mon 2027-01-11 8:00 am PT.
 
 - 2026-12-10 (evening): judge-agent review (Stage 1 pass; tech 7.5, design 7, idea 6, impact 5). Fixed: free model said "allowance used up" when Google returned 503 "high demand" (now retries a second round, 45 s timeout, says "busy", adds a placeholder thought signature for fallback turns); SSRF gap for hex IPv4-mapped IPv6; lab sandbox escape via `process.getBuiltinModule` and repo-wide reads (`lab/lockdown.mjs`, narrow reads); `no-guards` lowered to medium and labelled a proposal; CI flake from the `/api/check` per-IP limit; home, OG image, nav, /ask, /lab reframed around the audit; Devpost text claims corrected (chat at /ask, Holovessel on two models, 46 = 42 role-swap + 4 links); repo description updated. Open: adoption by other sites, a second model provider for the free default, the list entry text upstream.
 - 2026-12-10: Petri listed in the NANDA Index as `petri-agents` (personal entry, no domain check needed; A2A card passed the index's card check). Manual Mac/iPhone pass dropped (no devices). npm publish of the CLI dropped (no npm account); the CLI runs from a clone and through the GitHub Action.
