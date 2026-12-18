@@ -6,6 +6,7 @@ import {
   ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { Assistant } from "@/components/assistant";
 import { AuditForm } from "@/components/audit-form";
 import { ModelSwitch } from "@/components/model-switch";
 import { Transcript } from "@/components/transcript";
@@ -80,9 +81,9 @@ export default function Home() {
                 Or see an audit of Petri itself
               </Link>
               <span className="muted"> · </span>
-              <Link href="/ask" className="link">
+              <a href="#ask" className="link">
                 Ask Petri&apos;s own agent
-              </Link>
+              </a>
             </p>
           </div>
         </div>
@@ -98,6 +99,26 @@ export default function Home() {
               large: large(s)?.passRate ?? null,
             }))}
           />
+        </div>
+      </section>
+
+      <section
+        id="ask"
+        aria-labelledby="ask-h"
+        className="wrap grid gap-10 pb-20 lg:grid-cols-12"
+      >
+        <div className="lg:col-span-4">
+          <h2 id="ask-h" className="h-sec">
+            Ask Petri&apos;s own agent
+          </h2>
+          <p className="mt-5 max-w-[45ch]">
+            It answers from the same results this site shows, and can audit any
+            agentic site for you. It runs in your browser on Petri&apos;s free
+            model, or on your own key.
+          </p>
+        </div>
+        <div className="lg:col-span-8">
+          <Assistant />
         </div>
       </section>
 
